@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Римская Мечта — Магазин</title>
+<style>
+:root{--bg:#f4f4f6;--card:#fff;--hdr:#fff;--txt:#18181b;--mut:#71717a;--acc:#d97706;--acc-h:#b45309;--brd:#e4e4e7;--inp:#f4f4f6;--shd:0 4px 12px rgba(0,0,0,.05);--t:0.42s cubic-bezier(.22,1,.36,1)}
+[data-theme="dark"]{--bg:#121215;--card:#1b1b20;--hdr:#1b1b20;--txt:#f4f4f6;--mut:#a1a1aa;--acc:#f59e0b;--acc-h:#fbbf24;--brd:#27272a;--inp:#27272a;--shd:0 4px 14px rgba(0,0,0,.35)}
+[data-theme="purple"]{--bg:#150f24;--card:#211836;--hdr:#1b132e;--txt:#f3efff;--mut:#b4a7d6;--acc:#fbbf24;--acc-h:#fcd34d;--brd:#352754;--inp:#2b2045;--shd:0 6px 18px rgba(0,0,0,.4)}
+[data-anim="none"] *{transition:none!important;animation:none!important}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg);color:var(--txt);transition:background var(--t),color var(--t);padding-bottom:50px}
+header{background:var(--hdr);border-bottom:1px solid var(--brd);padding:14px 24px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;box-shadow:var(--shd)}
+.brand{font-size:1.35rem;font-weight:800;color:var(--acc);display:flex;align-items:center;gap:8px}
+.menu-wrap{position:relative}
+.dots{background:none;border:1px solid var(--brd);color:var(--txt);width:38px;height:38px;border-radius:8px;cursor:pointer;font-size:1.3rem}
+.dots:hover{border-color:var(--acc);color:var(--acc)}
+.drop{display:none;position:absolute;right:0;top:46px;width:230px;background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:6px;box-shadow:var(--shd);z-index:200}
+.drop.show{display:block}
+.drop-t{font-size:.7rem;color:var(--mut);padding:6px 10px;text-transform:uppercase;font-weight:700}
+.drop button{width:100%;text-align:left;background:none;border:none;color:var(--txt);padding:9px 10px;border-radius:8px;cursor:pointer;font-size:.9rem;display:flex;justify-content:space-between;align-items:center}
+.drop button:hover{background:var(--inp)}
+.drop button.active-opt{color:var(--acc);font-weight:700}
+.div{height:1px;background:var(--brd);margin:5px 0}
+.wrap{max-width:960px;margin:22px auto;padding:0 16px}
+.tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+.tab{background:var(--card);border:1px solid var(--brd);color:var(--txt);padding:9px 16px;border-radius:8px;cursor:pointer;font-weight:600;font-size:.9rem;transition:all var(--t)}
+.tab.active{background:var(--acc);color:#150f24;border-color:var(--acc)}
+.page{display:none}
+.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;align-items:start}
+@keyframes cardShake{0%{transform:translateY(0) rotate(0deg)}25%{transform:translateY(-4px) rotate(-1.2deg)}55%{transform:translateY(2px) rotate(.9deg)}80%{transform:translateY(-1px) rotate(-.4deg)}100%{transform:translateY(0) rotate(0deg)}}
+.p-card{background:var(--card);border:1px solid var(--brd);border-radius:14px;overflow:hidden;cursor:pointer;box-shadow:var(--shd);transition:border-color var(--t),box-shadow var(--t)}
+.p-card:hover,.p-card.open{border-color:var(--acc)}
+.p-card.open{animation:cardShake .46s cubic-bezier(.34,1.56,.64,1)}
+.p-top{padding:20px 14px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+.p-ico{width:54px;height:54px;border-radius:12px;background:var(--inp);border:1px solid var(--brd);display:flex;align-items:center;justify-content:center;transition:border-color var(--t),transform var(--t)}
+.p-card.open .p-ico{border-color:var(--acc);transform:scale(1.06)}
+.p-title{font-weight:700;font-size:.98rem;line-height:1.25}
+.p-drawer{display:grid;grid-template-rows:0fr;opacity:0;background:var(--inp);border-top:0px solid var(--brd);transition:grid-template-rows var(--t),opacity .28s ease,border-top-width var(--t)}
+.p-card.open .p-drawer{grid-template-rows:1fr;opacity:1;border-top-width:1px}
+.p-inner{overflow:hidden}
+.p-pad{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.p-meta{display:flex;justify-content:space-between;align-items:center;font-size:.85rem}
+.p-price{font-weight:800;color:var(--acc);font-size:.95rem}
+.p-qty{color:var(--mut)}
+.btn{background:var(--acc);color:#150f24;border:none;padding:9px 14px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.88rem;transition:background var(--t)}
+.btn:hover{background:var(--acc-h)}
+.btn-full{width:100%;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-del{background:#ef4444;color:#fff;padding:6px 10px;font-size:.8rem}
+.card{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:18px;margin-bottom:18px;box-shadow:var(--shd)}
+.card h2{font-size:1.15rem;margin-bottom:14px}
+input,textarea,select{width:100%;padding:9px 11px;border:1px solid var(--brd);border-radius:8px;background:var(--inp);color:var(--txt);font-size:.9rem;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--acc)}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+.num-box{display:inline-flex;align-items:center;background:var(--inp);border:1px solid var(--brd);border-radius:8px;overflow:hidden}
+.num-box input{border:none;background:transparent;width:54px;text-align:center;padding:7px 4px;font-weight:700}
+.num-arrows{display:flex;flex-direction:column;border-left:1px solid var(--brd)}
+.num-arrows button{background:none;border:none;color:var(--mut);cursor:pointer;padding:2px 7px;font-size:.6rem;line-height:1}
+.num-arrows button:hover{background:var(--card);color:var(--acc)}
+.c-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--brd);flex-wrap:wrap}
+.c-ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.c-ctrl select{width:auto;padding:7px 10px}
+.tot{margin-top:16px;padding:14px;background:var(--inp);border-radius:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.tot-val{font-size:1.25rem;font-weight:800;color:var(--acc)}
+.sug{background:var(--inp);border:1px solid var(--brd);border-radius:8px;padding:12px;margin-bottom:10px}
+.sug-h{display:flex;justify-content:space-between;font-size:.8rem;color:var(--mut);margin-bottom:5px}
+.status-bar{font-size:.82rem;color:var(--mut);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="brand">🏛️ Римская Мечта</div>
+    <div class="menu-wrap">
+        <button class="dots" id="dotsBtn">⋮</button>
+        <div class="drop" id="dropMenu">
+            <div class="drop-t">Тема оформления</div>
+            <button data-theme-set="light">☀️ Светлая</button>
+            <button data-theme-set="dark">🌙 Тёмная</button>
+            <button data-theme-set="purple">🪻 Тёмно-фиолетовая</button>
+            <div class="div"></div>
+            <div class="drop-t">Анимация</div>
+            <button data-anim-set="none" id="anim-none">1. Без анимации</button>
+            <button data-anim-set="slow" id="anim-slow">2. Медленная</button>
+        </div>
+    </div>
+</header>
+
+<div class="wrap">
+    <div class="tabs">
+        <button class="tab active" data-tab="cat">📦 Ассортимент</button>
+        <button class="tab" data-tab="cart">🛒 Корзина (<span id="cCount">0</span>)</button>
+        <button class="tab" data-tab="sug">💡 Предложения</button>
+    </div>
+
+    <div id="p-cat" class="page active">
+        <div class="status-bar">
+            <span id="syncStatus">Загрузка ассортимента из таблицы...</span>
+            <button class="btn" id="refreshBtn" style="padding:6px 12px;font-size:.82rem">🔄 Обновить</button>
+        </div>
+        <div class="grid" id="catGrid"></div>
+    </div>
+
+    <div id="p-cart" class="page">
+        <div class="card">
+            <h2>Калькулятор заказа</h2>
+            <div id="cartList"></div>
+            <div class="tot" id="cartTot" style="display:none">
+                <div>Итого: <span class="tot-val" id="totPrice">0 АР</span></div>
+                <div style="display:flex;gap:8px">
+                    <button class="btn" id="copyBtn">📋 Скопировать</button>
+                    <button class="btn btn-del" id="clearCartBtn">Очистить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="p-sug" class="page">
+        <div class="card">
+            <h2>Предложить ресурсы в ассортимент</h2>
+            <div style="margin-bottom:10px"><input id="sNick" placeholder="Ваш игровой ник (необязательно)"></div>
+            <div style="margin-bottom:10px"><textarea id="sTxt" rows="3" placeholder="Какие блоки хотите видеть в продаже?"></textarea></div>
+            <button class="btn" id="addSugBtn">Отправить</button>
+        </div>
+        <div class="card">
+            <h2>Предложения игроков</h2>
+            <div id="sugList"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRmk_APF1n34WRVz7PIr7wVSwkt0EyWAso-fhFf_IGS09MKpzl_CRK1i4I7SdADdON_KGKA5KaFFe_W/pub?gid=758007461&single=true&output=csv";
+
+const DEF_ITEMS = [
+    {id:1,name:"Кварцевый блок",qty:12,qU:"стаков",price:8,pU:"стак",ico:"quartz"},
+    {id:2,name:"Гладкий камень",qty:2,qU:"даблов",price:3,pU:"стак",ico:"stone"},
+    {id:3,name:"Белый бетон",qty:5,qU:"стаков",price:4,pU:"стак",ico:"concrete"},
+    {id:4,name:"Морской фонарь",qty:3,qU:"стаков",price:16,pU:"стак",ico:"lamp"},
+    {id:5,name:"Шалкеровый ящик",qty:10,qU:"стаков",price:2,pU:"шт",ico:"shulker"},
+    {id:6,name:"Золотая морковь",qty:1,qU:"стаков",price:2,pU:"стак",ico:"food"}
+];
+
+const CLASS_MAP = {
+    "шерсть":"wool","бетон / цемент":"concrete","бетон":"concrete","цемент":"concrete",
+    "терракота / керамика":"terra","терракота":"terra","керамика":"terra",
+    "кварц / белый блок":"quartz","кварц":"quartz","камень / кирпич":"stone","камень":"stone",
+    "дерево / доски":"wood","дерево":"wood","стекло":"glass","песок / гравий":"sand","песок":"sand",
+    "земля / дёрн":"dirt","фонари / свет":"lamp","фонари":"lamp","свет":"lamp",
+    "оружие":"sword","инструменты":"pick","броня":"armor","лук / арбалет":"bow","еда":"food",
+    "печь / механизм":"furnace","верстак / станок":"craft","сундук / бочка":"chest","шалкер":"shulker",
+    "руда":"ore","слитки / самоцветы":"ingot","редстоун":"redstone","книги / чары":"book",
+    "зелья":"potion","растения / природа":"plant"
+};
+
+let items = [...DEF_ITEMS];
+let cart = JSON.parse(localStorage.getItem('rm_cart_gh') || '[]');
+let sugs = JSON.parse(localStorage.getItem('rm_sugs_gh') || '[]');
+let openCardId = null;
+
+function cube(t, l, r, extra="") {
+    return `<svg viewBox="0 0 32 32" width="32" height="32"><polygon points="16,4 28,10.5 16,17 4,10.5" fill="${t}"/><polygon points="4,10.5 16,17 16,29 4,22.5" fill="${l}"/><polygon points="28,10.5 16,17 16,29 28,22.5" fill="${r}"/>${extra}</svg>`;
+}
+
+function getSvg(k) {
+    const m = {
+        wool: cube("#f8fafc","#e2e8f0","#cbd5e1",'<path d="M10 9l3 1.5M18 12l3-1.5M8 16l3 1.5M20 20l3-1.5" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round"/>'),
+        concrete: cube("#3b82f6","#2563eb","#1d4ed8"),
+        terra: cube("#d97706","#b45309","#92400e",'<path d="M4 15l12 6.5 12-6.5" fill="none" stroke="#fcd34d" stroke-width="1.2" opacity=".6"/>'),
+        quartz: cube("#ffffff","#f1f5f9","#e2e8f0",'<polyline points="16,4 28,10.5 16,17 4,10.5 16,4" fill="none" stroke="#cbd5e1" stroke-width=".8"/>'),
+        stone: cube("#94a3b8","#64748b","#475569",'<path d="M4 16.5l12 6.5 12-6.5M10 13.5v6M22 19.5v6" fill="none" stroke="#334155" stroke-width="1.2"/>'),
+        wood: cube("#d97706","#b45309","#78350f",'<path d="M4 14.5l12 6.5 12-6.5M4 18.5l12 6.5 12-6.5" fill="none" stroke="#451a03" stroke-width="1.1"/>'),
+        glass: cube("#bae6fd","#7dd3fc","#38bdf8",'<path d="M11 9l4 2M19 19l4-2" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>'),
+        sand: cube("#fef08a","#fde047","#eab308",'<circle cx="15" cy="10" r=".8" fill="#ca8a04"/><circle cx="11" cy="18" r=".8" fill="#ca8a04"/><circle cx="21" cy="20" r=".8" fill="#ca8a04"/>'),
+        dirt: cube("#22c55e","#854d0e","#713f12",'<polygon points="4,10.5 16,17 16,20 4,13.5" fill="#16a34a"/><polygon points="28,10.5 16,17 16,20 28,13.5" fill="#15803d"/>'),
+        lamp: cube("#fef08a","#facc15","#eab308",'<circle cx="16" cy="10.5" r="2.2" fill="#fff"/><circle cx="10" cy="18" r="1.6" fill="#fef9c3"/><circle cx="22" cy="18" r="1.6" fill="#fef9c3"/>'),
+        sword: `<svg viewBox="0 0 32 32" width="32" height="32"><path d="M25 5l2 2-12 12-2-2L25 5z" fill="#38bdf8"/><path d="M11 16l5 5-1.5 1.5-5-5L11 16z" fill="#f59e0b"/><path d="M11.5 19.5L7 24l1 1 4.5-4.5" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/><circle cx="6.5" cy="25.5" r="2" fill="#fbbf24"/></svg>`,
+        pick: `<svg viewBox="0 0 32 32" width="32" height="32"><path d="M7 11c5-4 13-4 18 0l-2 2.5c-4-3-10-3-14 0L7 11z" fill="#38bdf8"/><path d="M16 10v16" stroke="#92400e" stroke-width="2.8" stroke-linecap="round"/></svg>`,
+        armor: `<svg viewBox="0 0 32 32" width="32" height="32"><path d="M8 7h5l3 3 3-3h5l2 6-4 2v10H10V15l-4-2 2-6z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
+        bow: `<svg viewBox="0 0 32 32" width="32" height="32"><path d="M10 6c9 2 12 8 12 10s-3 8-12 10" fill="none" stroke="#b45309" stroke-width="2.6" stroke-linecap="round"/><line x1="10" y1="6" x2="10" y2="26" stroke="#e2e8f0" stroke-width="1.2"/><line x1="8" y1="16" x2="25" y2="16" stroke="#94a3b8" stroke-width="1.5"/><polygon points="26,16 22,13.5 22,18.5" fill="#cbd5e1"/></svg>`,
+        food: `<svg viewBox="0 0 32 32" width="32" height="32"><path d="M10 22c-1.5-1.5 5-11 10-12 2.5-.5 4 1 3.5 3.5-1 5-10.5 11.5-13.5 8.5z" fill="#f59e0b"/><path d="M21 10l4-4M22 11l4-1M20 9l1-4" stroke="#22c55e" stroke-width="2" stroke-linecap="round"/></svg>`,
+        furnace: cube("#94a3b8","#64748b","#475569",'<rect x="7" y="16" width="6" height="3.5" rx="1" fill="#1e293b"/><rect x="7" y="21" width="6" height="3.5" rx="1" fill="#f97316"/>'),
+        craft: cube("#d97706","#b45309","#92400e",'<path d="M11 8l10 5M21 8l-10 5" stroke="#451a03" stroke-width="1.2"/>'),
+        chest: cube("#d97706","#b45309","#92400e",'<path d="M4 15l12 6.5 12-6.5" fill="none" stroke="#451a03" stroke-width="1.4"/><rect x="14.5" y="18.5" width="3" height="3.5" rx=".6" fill="#e2e8f0"/>'),
+        shulker: cube("#c084fc","#a855f7","#7e22ce",'<path d="M4 16.5l12 6.5 12-6.5" fill="none" stroke="#581c87" stroke-width="1.6"/>'),
+        ore: cube("#94a3b8","#64748b","#475569",'<circle cx="9" cy="17" r="1.6" fill="#38bdf8"/><circle cx="13" cy="22" r="1.4" fill="#38bdf8"/><circle cx="21" cy="19" r="1.7" fill="#38bdf8"/><circle cx="16" cy="10" r="1.5" fill="#38bdf8"/>'),
+        ingot: `<svg viewBox="0 0 32 32" width="32" height="32"><polygon points="10,12 22,12 26,21 6,21" fill="#fbbf24"/><polygon points="10,12 22,12 19,15 13,15" fill="#fef08a"/><polygon points="6,21 26,21 24,24 8,24" fill="#d97706"/></svg>`,
+        redstone: `<svg viewBox="0 0 32 32" width="32" height="32"><circle cx="16" cy="17" r="7" fill="#ef4444"/><circle cx="13" cy="14" r="2.2" fill="#fca5a5"/><circle cx="21" cy="19" r="1.5" fill="#b91c1c"/></svg>`,
+        book: `<svg viewBox="0 0 32 32" width="32" height="32"><rect x="7" y="6" width="18" height="20" rx="2.5" fill="#7e22ce"/><rect x="9" y="6" width="14" height="18" rx="1.5" fill="#a855f7"/><path d="M16 6v14l-2.5-2-2.5 2V6z" fill="#fbbf24"/></svg>`,
+        potion: `<svg viewBox="0 0 32 32" width="32" height="32"><rect x="13" y="5" width="6" height="3" rx="1" fill="#b45309"/><path d="M14 8h4v3l5 5v8a3 3 0 01-3 3h-8a3 3 0 01-3-3v-8l5-5V8z" fill="#e2e8f0" opacity=".4"/><path d="M10 17h12v7a2 2 0 01-2 2h-8a2 2 0 01-2-2v-7z" fill="#ec4899"/></svg>`,
+        plant: `<svg viewBox="0 0 32 32" width="32" height="32"><path d="M16 26V13" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round"/><path d="M16 19c-5 0-8-3-8-7 4 0 8 3 8 7z" fill="#22c55e"/><path d="M16 16c5 0 8-3 8-7-4 0-8 3-8 7z" fill="#4ade80"/></svg>`
+    };
+    return m[k] || m.stone;
+}
+
+function guessIco(name, clsName) {
+    if (clsName) {
+        const cleanCls = clsName.toLowerCase().trim();
+        if (CLASS_MAP[cleanCls]) return CLASS_MAP[cleanCls];
+    }
+    const n = name.toLowerCase();
+    if (n.includes('шерст')) return 'wool';
+    if (n.includes('бетон') || n.includes('цемент')) return 'concrete';
+    if (n.includes('терракот') || n.includes('керамик')) return 'terra';
+    if (n.includes('кварц')) return 'quartz';
+    if (n.includes('дерев') || n.includes('доск') || n.includes('бревн')) return 'wood';
+    if (n.includes('стекл')) return 'glass';
+    if (n.includes('песок') || n.includes('грав')) return 'sand';
+    if (n.includes('земл') || n.includes('дерн') || n.includes('дёрн')) return 'dirt';
+    if (n.includes('фонар') || n.includes('ламп') || n.includes('свет')) return 'lamp';
+    if (n.includes('меч') || n.includes('топор')) return 'sword';
+    if (n.includes('кирк') || n.includes('лопат') || n.includes('мотыг')) return 'pick';
+    if (n.includes('брон') || n.includes('шлем') || n.includes('нагруд')) return 'armor';
+    if (n.includes('лук') || n.includes('арбалет')) return 'bow';
+    if (n.includes('морков') || n.includes('яблок') || n.includes('еда') || n.includes('хлеб') || n.includes('мяс')) return 'food';
+    if (n.includes('печ') || n.includes('камнерез')) return 'furnace';
+    if (n.includes('верстак')) return 'craft';
+    if (n.includes('сундук') || n.includes('бочк')) return 'chest';
+    if (n.includes('шалкер')) return 'shulker';
+    if (n.includes('руд')) return 'ore';
+    if (n.includes('слит') || n.includes('алмаз') || n.includes('изумруд') || n.includes('золот') || n.includes('желез')) return 'ingot';
+    if (n.includes('редстоун') || n.includes('поршен') || n.includes('повтор')) return 'redstone';
+    if (n.includes('книг') || n.includes('чар')) return 'book';
+    if (n.includes('зел')) return 'potion';
+    if (n.includes('сажен') || n.includes('цвет') || n.includes('трав') || n.includes('лист')) return 'plant';
+    return 'stone';
+}
+
+function parseCSV(text) {
+    const lines = text.trim().split(/\r?\n/);
+    if (lines.length < 2) return [];
+    const sep = lines[0].includes(';') ? ';' : ',';
+    const res = [];
+    for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(sep).map(c => c.replace(/^"|"$/g, '').trim());
+        if (!cols[0]) continue;
+        const name = cols[0];
+        const qty = parseFloat(cols[1]) || 0;
+        const qU = cols[2] || 'стаков';
+        const price = parseFloat(cols[3]) || 0;
+        const pU = cols[4] || 'стак';
+        const clsName = cols[5] || '';
+        res.push({ id: i, name, qty, qU, price, pU, ico: guessIco(name, clsName) });
+    }
+    return res;
+}
+
+async function loadSheet() {
+    const st = document.getElementById('syncStatus');
+    st.textContent = 'Обновление данных из таблицы...';
+    try {
+        const urlWithBust = SHEET_CSV_URL + (SHEET_CSV_URL.includes('?') ? '&' : '?') + 't=' + Date.now();
+        const r = await fetch(urlWithBust, { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const txt = await r.text();
+        const parsed = parseCSV(txt);
+        if (parsed.length > 0) {
+            items = parsed;
+            st.textContent = '✅ Синхронизировано с таблицей (' + new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + ')';
+        } else {
+            st.textContent = '⚠️ Таблица пуста, показан базовый список.';
+        }
+    } catch (e) {
+        st.textContent = '⚠️ Не удалось загрузить таблицу (проверь интернет или публикацию CSV).';
+    }
+    render();
+}
+
+const savedTheme = localStorage.getItem('rm_th') || 'purple';
+document.documentElement.setAttribute('data-theme', savedTheme);
+const savedAnim = localStorage.getItem('rm_an') || 'slow';
+document.documentElement.setAttribute('data-anim', savedAnim);
+
+function updateAnimUI() {
+    document.querySelectorAll('[data-anim-set]').forEach(b => {
+        b.classList.toggle('active-opt', b.dataset.animSet === document.documentElement.getAttribute('data-anim'));
+    });
+}
+updateAnimUI();
+
+function qText(it) {
+    return it.qU === 'даблов' ? `${it.qty} дабл. (${it.qty * 54} ст.)` : `${it.qty} ${it.qU}`;
+}
+
+function stackPrice(it) {
+    return it.pU === 'шт' ? it.price * 64 : it.price;
+}
+
+function renderCat() {
+    const g = document.getElementById('catGrid');
+    g.innerHTML = items.map(it => {
+        const isOpen = openCardId === it.id;
+        return `
+        <div class="p-card ${isOpen ? 'open' : ''}" data-card="${it.id}">
+            <div class="p-top">
+                <div class="p-ico">${getSvg(it.ico)}</div>
+                <div class="p-title">${it.name}</div>
+            </div>
+            <div class="p-drawer">
+                <div class="p-inner">
+                    <div class="p-pad">
+                        <div class="p-meta">
+                            <span class="p-price">${it.price} АР / ${it.pU === 'шт' ? 'шт.' : 'ст.'}</span>
+                            <span class="p-qty">${qText(it)}</span>
+                        </div>
+                        <button class="btn btn-full" data-add="${it.id}">+ В корзину</button>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function renderCart() {
+    document.getElementById('cCount').textContent = cart.length;
+    const list = document.getElementById('cartList');
+    const totBox = document.getElementById('cartTot');
+    if (!cart.length) {
+        list.innerHTML = '<p style="color:var(--mut)">Корзина пуста. Нажмите на карточку товара в ассортименте, чтобы добавить его.</p>';
+        totBox.style.display = 'none';
+        return;
+    }
+    totBox.style.display = 'flex';
+    let sum = 0;
+    list.innerHTML = cart.map((c, idx) => {
+        const it = items.find(x => x.id === c.id) || {name: c.name, price: c.price, pU: c.pU};
+        const sp = stackPrice(it);
+        const mult = c.unit === 'дабл' ? 54 : (c.unit === 'шт' ? 1/64 : 1);
+        const sub = Math.round(sp * c.amount * mult * 100) / 100;
+        sum += sub;
+        return `<div class="c-row">
+            <div><strong>${it.name}</strong><div style="font-size:.8rem;color:var(--mut)">${it.price} АР / ${it.pU}</div></div>
+            <div class="c-ctrl">
+                <div class="num-box">
+                    <input type="number" min="1" value="${c.amount}" data-camt="${idx}">
+                    <div class="num-arrows">
+                        <button type="button" data-step="1" data-idx="${idx}">▲</button>
+                        <button type="button" data-step="-1" data-idx="${idx}">▼</button>
+                    </div>
+                </div>
+                <select data-cunit="${idx}">
+                    <option value="стак" ${c.unit==='стак'?'selected':''}>стак.</option>
+                    <option value="дабл" ${c.unit==='дабл'?'selected':''}>дабл. (54 ст.)</option>
+                    <option value="шт" ${c.unit==='шт'?'selected':''}>шт.</option>
+                </select>
+                <span style="font-weight:700;color:var(--acc);min-width:65px;text-align:right">${sub} АР</span>
+                <button class="btn btn-del" data-cdel="${idx}">✕</button>
+            </div>
+        </div>`;
+    }).join('');
+    document.getElementById('totPrice').textContent = (Math.round(sum * 100) / 100) + ' АР';
+}
+
+function renderSugs() {
+    const l = document.getElementById('sugList');
+    if (!sugs.length) {
+        l.innerHTML = '<p style="color:var(--mut)">Предложений пока нет.</p>';
+        return;
+    }
+    l.innerHTML = sugs.map(s => `<div class="sug"><div class="sug-h"><strong>${s.nick}</strong><span>${s.time}</span></div><div>${s.txt}</div></div>`).join('');
+}
+
+function saveLocal() {
+    localStorage.setItem('rm_cart_gh', JSON.stringify(cart));
+    localStorage.setItem('rm_sugs_gh', JSON.stringify(sugs));
+}
+
+function render() {
+    renderCat();
+    renderCart();
+    renderSugs();
+}
+
+document.addEventListener('click', e => {
+    const t = e.target;
+    if (t.id === 'dotsBtn') {
+        e.stopPropagation();
+        document.getElementById('dropMenu').classList.toggle('show');
+        return;
+    }
+    if (!t.closest('.menu-wrap')) {
+        document.getElementById('dropMenu').classList.remove('show');
+    }
+    if (t.dataset.themeSet) {
+        document.documentElement.setAttribute('data-theme', t.dataset.themeSet);
+        localStorage.setItem('rm_th', t.dataset.themeSet);
+        document.getElementById('dropMenu').classList.remove('show');
+    }
+    if (t.dataset.animSet) {
+        document.documentElement.setAttribute('data-anim', t.dataset.animSet);
+        localStorage.setItem('rm_an', t.dataset.animSet);
+        updateAnimUI();
+        document.getElementById('dropMenu').classList.remove('show');
+    }
+    if (t.dataset.tab) {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        t.classList.add('active');
+        document.getElementById('p-' + t.dataset.tab).classList.add('active');
+    }
+    if (t.id === 'refreshBtn') {
+        loadSheet();
+        return;
+    }
+    if (t.dataset.add) {
+        e.stopPropagation();
+        const id = +t.dataset.add;
+        const ex = cart.find(x => x.id === id);
+        if (ex) {
+            ex.amount++;
+        } else {
+            const it = items.find(x => x.id === id);
+            cart.push({id, name: it.name, price: it.price, pU: it.pU, amount: 1, unit: it.pU === 'шт' ? 'шт' : 'стак'});
+        }
+        saveLocal();
+        renderCart();
+        const orig = t.textContent;
+        t.textContent = '✓ Добавлено';
+        setTimeout(() => { if(t) t.textContent = orig; }, 700);
+        return;
+    }
+    const card = t.closest('.p-card');
+    if (card && !t.closest('button')) {
+        const id = +card.dataset.card;
+        openCardId = (openCardId === id) ? null : id;
+        renderCat();
+        return;
+    }
+    if (t.dataset.step) {
+        const idx = +t.dataset.idx;
+        cart[idx].amount = Math.max(1, (cart[idx].amount || 1) + (+t.dataset.step));
+        saveLocal();
+        renderCart();
+    }
+    if (t.dataset.cdel !== undefined) {
+        cart.splice(+t.dataset.cdel, 1);
+        saveLocal();
+        renderCart();
+    }
+    if (t.id === 'clearCartBtn') {
+        cart = [];
+        saveLocal();
+        renderCart();
+    }
+    if (t.id === 'copyBtn') {
+        const lines = cart.map(c => `- ${c.name}: ${c.amount} ${c.unit}.`);
+        const txt = `Заказ для Римской Мечты:\n${lines.join('\n')}\nИтого: ${document.getElementById('totPrice').textContent}`;
+        navigator.clipboard?.writeText(txt);
+        t.textContent = '✓ Скопировано';
+        setTimeout(() => t.textContent = '📋 Скопировать', 1200);
+    }
+    if (t.id === 'addSugBtn') {
+        const nick = document.getElementById('sNick').value.trim() || 'Житель';
+        const txt = document.getElementById('sTxt').value.trim();
+        if (!txt) return alert('Напишите предложение');
+        sugs.unshift({nick, txt, time: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})});
+        document.getElementById('sTxt').value = '';
+        saveLocal();
+        renderSugs();
+    }
+});
+
+document.addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.camt !== undefined) {
+        cart[+t.dataset.camt].amount = Math.max(1, +t.value || 1);
+        saveLocal();
+        renderCart();
+    }
+    if (t.dataset.cunit !== undefined) {
+        cart[+t.dataset.cunit].unit = t.value;
+        saveLocal();
+        renderCart();
+    }
+});
+
+loadSheet();
+</script>
+</body>
+</html>
