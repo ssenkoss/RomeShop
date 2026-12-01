@@ -160,7 +160,7 @@ th{color:var(--mut);font-size:.78rem;text-transform:uppercase}
             <h2>Предложить блоки для будущего ассортимента</h2>
             <div class="fg"><label>Ваш ник (необязательно)</label><input type="text" id="sugNick" placeholder="Анонимный житель"></div>
             <div class="fg"><label>Какие блоки хотите видеть в продаже?</label><textarea id="sugText" rows="3" placeholder="Напишите список блоков..."></textarea></div>
-            <div class="fg"><label>Пожелания по сайту</label><textarea id="sugSite" rows="2" placeholder="напишите свои пожелания по сайту для S0fa"></textarea></div>
+            <div class="fg"><label>Пожелания по сайту</label><textarea id="sugSiteWish" rows="2" placeholder="напишите свои пожелания по сайту для S0fa"></textarea></div>
             <button class="btn" id="addSugBtn">Отправить предложение</button>
         </div>
         <div class="card"><h2>Ваши отправленные предложения</h2><div id="sugList"></div></div>
@@ -171,7 +171,7 @@ th{color:var(--mut);font-size:.78rem;text-transform:uppercase}
 
 <script>
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRmk_APF1n34WRVz7PIr7wVSwkt0EyWAso-fhFf_IGS09MKpzl_CRK1i4I7SdADdON_KGKA5KaFFe_W/pub?gid=758007461&single=true&output=csv";
-const SUGGESTIONS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxSY0lZR6W_jdZ9gHxJ12lhr0vGsocbBqArJO9pd1H22vwqjdvxI7PlDu0fjuabYc7VQQ/exec";
+const SUGGESTIONS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby87PwQh_tNiRznQPdb-WCmp4xPYWdUZjM3ftyUKG3wlFJ9ivrtGwxddINsyrCdTX2u/exec";
 
 function cube(t, l, r, d) {
     return `<svg viewBox="0 0 32 32"><polygon points="16,3 29,10.5 16,18 3,10.5" fill="${t}"/><polygon points="3,10.5 16,18 16,30 3,22.5" fill="${l}"/><polygon points="29,10.5 16,18 16,30 29,22.5" fill="${r}"/>${d||""}<polygon points="16,3 29,10.5 29,22.5 16,30 3,22.5 3,10.5" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1" stroke-linejoin="round"/></svg>`;
@@ -264,9 +264,7 @@ function parseCSV(text) {
             else inQuotes = !inQuotes;
         } else if (ch === ',' && !inQuotes) {
             row.push(cur.trim()); cur = "";
-        } else if ((ch === '
-' || ch === '
-') && !inQuotes) {
+        } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
             if (cur || row.length) { row.push(cur.trim()); rows.push(row); row = []; cur = ""; }
         } else {
             cur += ch;
@@ -293,7 +291,7 @@ async function loadFromSheet(manual = false) {
         const parsed = [];
         for (let i = 1; i < rows.length; i++) {
             const r = rows[i];
-            if (!r || !r[0]) continue;
+            if (!r[0]) continue;
             const qUnitRaw = (r[2] || "стаков").toLowerCase();
             const qUnit = qUnitRaw.includes("дабл") ? "даблов" : qUnitRaw.includes("сет") ? "сетов" : "стаков";
             const pUnitRaw = (r[4] || "стак").toLowerCase();
@@ -467,7 +465,7 @@ function renderSugs() {
     list.innerHTML = sugs.map(s => `<div class="ticket">
         <div class="t-head"><span>От: <strong>${s.nick}</strong></span><span>${s.date}</span></div>
         ${s.text ? `<div class="t-body">${s.text}</div>` : ""}
-        ${s.siteWish ? `<div class="t-wish">💬 Пожелание для S0fa: ${s.siteWish}</div>` : ""}
+        ${s.siteWish ? `<div class="t-wish"><strong>Пожелания для S0fa:</strong> ${s.siteWish}</div>` : ""}
     </div>`).join("");
 }
 
@@ -565,34 +563,38 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     document.getElementById("addSugBtn").addEventListener("click", async () => {
-        const btn = document.getElementById("addSugBtn");
         const text = document.getElementById("sugText").value.trim();
-        const siteWish = document.getElementById("sugSite").value.trim();
+        const siteWish = document.getElementById("sugSiteWish").value.trim();
         if (!text && !siteWish) {
             showToast("Заполните хотя бы одно поле!");
             return;
         }
         const nick = document.getElementById("sugNick").value.trim() || "Аноним";
+        const btn = document.getElementById("addSugBtn");
         btn.disabled = true;
         btn.textContent = "Отправка...";
+
         try {
-            if (SUGGESTIONS_WEBHOOK_URL) {
-                await fetch(SUGGESTIONS_WEBHOOK_URL, {
-                    method: "POST",
-                    mode: "no-cors",
-                    headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify({ nick, blocks: text, siteWish })
-                });
-            }
-            sugs.unshift({ nick, text, siteWish, date: new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}) });
+            await fetch(SUGGESTIONS_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain" },
+                body: JSON.stringify({ nick, blocks: text, siteWish })
+            });
+            sugs.unshift({
+                nick,
+                text,
+                siteWish,
+                date: new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"})
+            });
             localStorage.setItem("rm_sug_np5", JSON.stringify(sugs));
             document.getElementById("sugNick").value = "";
             document.getElementById("sugText").value = "";
-            document.getElementById("sugSite").value = "";
+            document.getElementById("sugSiteWish").value = "";
             renderSugs();
-            showToast("✅ Предложение отправлено в таблицу!");
+            showToast("Предложение отправлено в таблицу!");
         } catch (err) {
-            showToast("❌ Ошибка отправки");
+            showToast("Ошибка отправки, попробуйте позже");
         } finally {
             btn.disabled = false;
             btn.textContent = "Отправить предложение";
