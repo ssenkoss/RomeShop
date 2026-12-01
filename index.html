@@ -60,7 +60,7 @@ header{background:var(--hdr);border-bottom:1px solid var(--brd);padding:14px 24p
 .st-btn:hover{background:var(--bg);color:var(--acc)}
 .st-btn:active{transform:scale(.84)}
 .st-val{min-width:26px;text-align:center;font-weight:700;font-size:.9rem;padding:0 2px;flex-shrink:0}
-.add-btn{flex:1;min-width:0;height:36px;background:var(--acc);color:var(--acc-txt);border:none;border-radius:8px;font-weight:800;font-size:.86rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px;transition:transform .12s cubic-bezier(.34,1.56,.64,1),background .15s}
+.add-btn{flex:1;min-width:0;height:36px;background:var(--acc);color:var(--acc-txt);border:none;border-radius:8px;font-weight:800;font-size:.86rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px;transition:transform .12s cubic-bezier(.34,1.56,.64,1),background .15s,flex var(--t)}
 .add-btn:hover{background:var(--acc2)}
 .add-btn:active{transform:scale(.9)}
 .fg{margin-bottom:14px}
@@ -78,6 +78,7 @@ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-ou
 .btn{background:var(--acc);color:var(--acc-txt);border:none;padding:9px 16px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.9rem;transition:transform .12s cubic-bezier(.34,1.56,.64,1),background .15s}
 .btn:hover{background:var(--acc2)}
 .btn:active{transform:scale(.93)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
 .btn-red{background:var(--red);color:#fff;padding:6px 10px;font-size:.8rem}
 .btn-sm{padding:6px 12px;font-size:.82rem}
 table{width:100%;border-collapse:collapse}
@@ -89,7 +90,7 @@ th{color:var(--mut);font-size:.78rem;text-transform:uppercase}
 .ticket{border:1px solid var(--brd);border-radius:10px;padding:14px;margin-bottom:12px;background:var(--bg)}
 .t-head{display:flex;justify-content:space-between;margin-bottom:6px;font-size:.82rem;color:var(--mut)}
 .t-body{font-size:.95rem;white-space:pre-wrap}
-.t-wish{margin-top:8px;padding-top:8px;border-top:1px dashed var(--brd);font-size:.88rem;color:var(--acc)}
+.t-wish{margin-top:8px;padding-top:8px;border-top:1px dashed var(--brd);font-size:.88rem;color:var(--mut);white-space:pre-wrap}
 .toast{position:fixed;bottom:20px;right:20px;background:var(--acc);color:var(--acc-txt);padding:10px 18px;border-radius:10px;font-weight:700;font-size:.9rem;box-shadow:var(--sh);opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .25s,transform .25s;z-index:400}
 .toast.show{opacity:1;transform:translateY(0)}
 </style>
@@ -162,7 +163,7 @@ th{color:var(--mut);font-size:.78rem;text-transform:uppercase}
             <div class="fg"><label>Пожелания по сайту</label><textarea id="sugSite" rows="2" placeholder="напишите свои пожелания по сайту для S0fa"></textarea></div>
             <button class="btn" id="addSugBtn">Отправить предложение</button>
         </div>
-        <div class="card"><h2>Список предложений</h2><div id="sugList"></div></div>
+        <div class="card"><h2>Ваши отправленные предложения</h2><div id="sugList"></div></div>
     </div>
 </div>
 
@@ -170,6 +171,7 @@ th{color:var(--mut);font-size:.78rem;text-transform:uppercase}
 
 <script>
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRmk_APF1n34WRVz7PIr7wVSwkt0EyWAso-fhFf_IGS09MKpzl_CRK1i4I7SdADdON_KGKA5KaFFe_W/pub?gid=758007461&single=true&output=csv";
+const SUGGESTIONS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxSY0lZR6W_jdZ9gHxJ12lhr0vGsocbBqArJO9pd1H22vwqjdvxI7PlDu0fjuabYc7VQQ/exec";
 
 function cube(t, l, r, d) {
     return `<svg viewBox="0 0 32 32"><polygon points="16,3 29,10.5 16,18 3,10.5" fill="${t}"/><polygon points="3,10.5 16,18 16,30 3,22.5" fill="${l}"/><polygon points="29,10.5 16,18 16,30 29,22.5" fill="${r}"/>${d||""}<polygon points="16,3 29,10.5 29,22.5 16,30 3,22.5 3,10.5" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1" stroke-linejoin="round"/></svg>`;
@@ -262,7 +264,9 @@ function parseCSV(text) {
             else inQuotes = !inQuotes;
         } else if (ch === ',' && !inQuotes) {
             row.push(cur.trim()); cur = "";
-        } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+        } else if ((ch === '
+' || ch === '
+') && !inQuotes) {
             if (cur || row.length) { row.push(cur.trim()); rows.push(row); row = []; cur = ""; }
         } else {
             cur += ch;
@@ -289,7 +293,7 @@ async function loadFromSheet(manual = false) {
         const parsed = [];
         for (let i = 1; i < rows.length; i++) {
             const r = rows[i];
-            if (!r[0]) continue;
+            if (!r || !r[0]) continue;
             const qUnitRaw = (r[2] || "стаков").toLowerCase();
             const qUnit = qUnitRaw.includes("дабл") ? "даблов" : qUnitRaw.includes("сет") ? "сетов" : "стаков";
             const pUnitRaw = (r[4] || "стак").toLowerCase();
@@ -459,11 +463,11 @@ function renderCart() {
 
 function renderSugs() {
     const list = document.getElementById("sugList");
-    if (!sugs.length) { list.innerHTML = `<p style="color:var(--mut)">Предложений пока нет.</p>`; return; }
+    if (!sugs.length) { list.innerHTML = `<p style="color:var(--mut)">Вы ещё не отправляли предложений.</p>`; return; }
     list.innerHTML = sugs.map(s => `<div class="ticket">
         <div class="t-head"><span>От: <strong>${s.nick}</strong></span><span>${s.date}</span></div>
         ${s.text ? `<div class="t-body">${s.text}</div>` : ""}
-        ${s.site ? `<div class="t-wish">💬 Пожелание по сайту для S0fa: ${s.site}</div>` : ""}
+        ${s.siteWish ? `<div class="t-wish">💬 Пожелание для S0fa: ${s.siteWish}</div>` : ""}
     </div>`).join("");
 }
 
@@ -560,18 +564,39 @@ document.addEventListener("DOMContentLoaded", () => {
         showToast("Список заказа скопирован!");
     });
 
-    document.getElementById("addSugBtn").addEventListener("click", () => {
+    document.getElementById("addSugBtn").addEventListener("click", async () => {
+        const btn = document.getElementById("addSugBtn");
         const text = document.getElementById("sugText").value.trim();
-        const site = document.getElementById("sugSite").value.trim();
-        if (!text && !site) return;
+        const siteWish = document.getElementById("sugSite").value.trim();
+        if (!text && !siteWish) {
+            showToast("Заполните хотя бы одно поле!");
+            return;
+        }
         const nick = document.getElementById("sugNick").value.trim() || "Аноним";
-        sugs.unshift({ nick, text, site, date: new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}) });
-        localStorage.setItem("rm_sug_np5", JSON.stringify(sugs));
-        document.getElementById("sugNick").value = "";
-        document.getElementById("sugText").value = "";
-        document.getElementById("sugSite").value = "";
-        renderSugs();
-        showToast("Предложение отправлено!");
+        btn.disabled = true;
+        btn.textContent = "Отправка...";
+        try {
+            if (SUGGESTIONS_WEBHOOK_URL) {
+                await fetch(SUGGESTIONS_WEBHOOK_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ nick, blocks: text, siteWish })
+                });
+            }
+            sugs.unshift({ nick, text, siteWish, date: new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}) });
+            localStorage.setItem("rm_sug_np5", JSON.stringify(sugs));
+            document.getElementById("sugNick").value = "";
+            document.getElementById("sugText").value = "";
+            document.getElementById("sugSite").value = "";
+            renderSugs();
+            showToast("✅ Предложение отправлено в таблицу!");
+        } catch (err) {
+            showToast("❌ Ошибка отправки");
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Отправить предложение";
+        }
     });
 });
 </script>
