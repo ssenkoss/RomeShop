@@ -53,13 +53,14 @@ header{background:var(--hdr);border-bottom:1px solid var(--brd);padding:14px 24p
 .p-meta{display:flex;justify-content:space-between;align-items:center;font-size:.86rem}
 .price{font-weight:800;color:var(--acc);font-size:.98rem}
 .qty-txt{color:var(--mut);font-size:.82rem}
-.card-actions{display:flex;align-items:center;gap:6px}
-.stepper{display:flex;align-items:center;background:var(--card);border:1px solid var(--brd);border-radius:8px;overflow:hidden;height:36px}
-.st-btn{background:none;border:none;color:var(--txt);width:30px;height:100%;font-size:1.1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .1s ease,background .15s,color .15s}
+.card-actions{display:flex;align-items:center;width:100%}
+.stepper{display:flex;align-items:center;background:var(--card);border:1px solid transparent;border-radius:8px;overflow:hidden;height:36px;max-width:0;opacity:0;margin-right:0;pointer-events:none;transition:max-width var(--t),opacity var(--t),margin-right var(--t),border-color var(--t)}
+.card-actions.active .stepper{max-width:96px;opacity:1;margin-right:8px;border-color:var(--brd);pointer-events:auto}
+.st-btn{background:none;border:none;color:var(--txt);width:30px;height:100%;font-size:1.1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .1s ease,background .15s,color .15s}
 .st-btn:hover{background:var(--bg);color:var(--acc)}
 .st-btn:active{transform:scale(.84)}
-.st-val{min-width:26px;text-align:center;font-weight:700;font-size:.9rem;padding:0 2px}
-.add-btn{flex:1;height:36px;background:var(--acc);color:var(--acc-txt);border:none;border-radius:8px;font-weight:800;font-size:.88rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;transition:transform .12s cubic-bezier(.34,1.56,.64,1),background .15s}
+.st-val{min-width:26px;text-align:center;font-weight:700;font-size:.9rem;padding:0 2px;flex-shrink:0}
+.add-btn{flex:1;min-width:0;height:36px;background:var(--acc);color:var(--acc-txt);border:none;border-radius:8px;font-weight:800;font-size:.86rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px;transition:transform .12s cubic-bezier(.34,1.56,.64,1),background .15s,flex var(--t)}
 .add-btn:hover{background:var(--acc2)}
 .add-btn:active{transform:scale(.9)}
 .fg{margin-bottom:14px}
@@ -240,7 +241,6 @@ let items = [...fallbackItems];
 let cart = JSON.parse(localStorage.getItem("rm_cart_np5") || "[]");
 let sugs = JSON.parse(localStorage.getItem("rm_sug_np5") || "[]");
 let openCardId = null;
-let cardPickQty = {};
 
 function showToast(msg) {
     const t = document.getElementById("toast");
@@ -260,9 +260,7 @@ function parseCSV(text) {
             else inQuotes = !inQuotes;
         } else if (ch === ',' && !inQuotes) {
             row.push(cur.trim()); cur = "";
-        } else if ((ch === '
-' || ch === '
-') && !inQuotes) {
+        } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
             if (cur || row.length) { row.push(cur.trim()); rows.push(row); row = []; cur = ""; }
         } else {
             cur += ch;
@@ -343,11 +341,16 @@ function formatQty(it) {
     return it.qUnit === "даблов" ? `${it.qty} дабл. (${it.qty * 54} ст.)` : `${it.qty} ${it.qUnit}`;
 }
 
+function getCartQty(id) {
+    const ex = cart.find(c => c.id === id);
+    return ex ? ex.amount : 0;
+}
+
 function renderCatalog() {
     const grid = document.getElementById("catGrid");
     grid.innerHTML = items.map(it => {
         const isOpen = openCardId === it.id;
-        const pick = cardPickQty[it.id] || 1;
+        const inCart = getCartQty(it.id);
         return `<div class="p-card ${isOpen ? "open" : ""}" data-id="${it.id}">
             <div class="p-top">
                 <div class="p-icon">${ICONS[it.icon] || ICONS.stone}</div>
@@ -360,13 +363,13 @@ function renderCatalog() {
                             <span class="price">${it.price} АР / ${it.pUnit === "шт" ? "шт." : "ст."}</span>
                             <span class="qty-txt">${formatQty(it)}</span>
                         </div>
-                        <div class="card-actions">
+                        <div class="card-actions ${inCart > 0 ? "active" : ""}" id="act-${it.id}">
                             <div class="stepper">
                                 <button class="st-btn" data-step="-1" data-id="${it.id}">−</button>
-                                <span class="st-val" id="pick-${it.id}">${pick}</span>
+                                <span class="st-val" id="pick-${it.id}">${inCart || 1}</span>
                                 <button class="st-btn" data-step="1" data-id="${it.id}">+</button>
                             </div>
-                            <button class="add-btn" data-add-id="${it.id}">+ В корзину</button>
+                            <button class="add-btn" data-add-id="${it.id}">${inCart > 0 ? "В корзине" : "+ В корзину"}</button>
                         </div>
                     </div>
                 </div>
@@ -375,22 +378,46 @@ function renderCatalog() {
     }).join("");
 }
 
+function syncCardUI(id) {
+    const qty = getCartQty(id);
+    const act = document.getElementById("act-" + id);
+    if (!act) return;
+    const valEl = document.getElementById("pick-" + id);
+    const btnEl = act.querySelector(".add-btn");
+    if (qty > 0) {
+        act.classList.add("active");
+        if (valEl) valEl.textContent = qty;
+        if (btnEl) btnEl.textContent = "В корзине";
+    } else {
+        act.classList.remove("active");
+        if (btnEl) btnEl.textContent = "+ В корзину";
+    }
+}
+
 function calcLine(it, amount, unit) {
     let stacks = unit === "дабл" ? amount * 54 : unit === "шт" ? amount / 64 : amount;
     let pieces = unit === "шт" ? amount : stacks * 64;
     return it.pUnit === "шт" ? pieces * it.price : stacks * it.price;
 }
 
-function addToCart(id, qty) {
+function updateCartItem(id, delta) {
     const it = items.find(x => x.id === id);
     if (!it) return;
-    const addAmount = qty || 1;
-    const ex = cart.find(c => c.id === id);
-    if (ex) ex.amount += addAmount;
-    else cart.push({ id, amount: addAmount, unit: it.pUnit === "шт" ? "шт" : "стак" });
+    const idx = cart.findIndex(c => c.id === id);
+    if (idx === -1) {
+        if (delta > 0) {
+            cart.push({ id, amount: delta, unit: it.pUnit === "шт" ? "шт" : "стак" });
+            showToast(`Добавлено: ${it.name}`);
+        }
+    } else {
+        cart[idx].amount += delta;
+        if (cart[idx].amount <= 0) {
+            cart.splice(idx, 1);
+        }
+    }
     localStorage.setItem("rm_cart_np5", JSON.stringify(cart));
+    syncCardUI(id);
     renderCart();
-    showToast(`Добавлено: ${it.name} (${addAmount})`);
 }
 
 function renderCart() {
@@ -460,18 +487,18 @@ document.addEventListener("DOMContentLoaded", () => {
             e.stopPropagation();
             const id = stepBtn.dataset.id;
             const delta = parseInt(stepBtn.dataset.step);
-            const cur = cardPickQty[id] || 1;
-            const next = Math.max(1, cur + delta);
-            cardPickQty[id] = next;
-            const el = document.getElementById("pick-" + id);
-            if (el) el.textContent = next;
+            updateCartItem(id, delta);
             return;
         }
         const addBtn = e.target.closest("[data-add-id]");
         if (addBtn) {
             e.stopPropagation();
             const id = addBtn.dataset.addId;
-            addToCart(id, cardPickQty[id] || 1);
+            if (getCartQty(id) === 0) {
+                updateCartItem(id, 1);
+            } else {
+                switchTab("cart");
+            }
             return;
         }
         if (e.target.closest(".p-drawer")) return;
@@ -494,8 +521,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         const del = e.target.closest("[data-c-del]");
         if (del) {
-            cart.splice(del.dataset.cDel, 1);
+            const removed = cart.splice(del.dataset.cDel, 1)[0];
             localStorage.setItem("rm_cart_np5", JSON.stringify(cart));
+            if (removed) syncCardUI(removed.id);
             renderCart();
         }
     });
@@ -505,13 +533,16 @@ document.addEventListener("DOMContentLoaded", () => {
             const idx = e.target.dataset.cIdx, f = e.target.dataset.cF;
             cart[idx][f] = f === "amount" ? (parseFloat(e.target.value) || 0) : e.target.value;
             localStorage.setItem("rm_cart_np5", JSON.stringify(cart));
+            syncCardUI(cart[idx].id);
             renderCart();
         }
     });
 
     document.getElementById("clearCartBtn").addEventListener("click", () => {
+        const ids = cart.map(c => c.id);
         cart = [];
         localStorage.setItem("rm_cart_np5", "[]");
+        ids.forEach(syncCardUI);
         renderCart();
     });
 
@@ -522,8 +553,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (it) lines.push(`• ${it.name} — ${c.amount} ${c.unit}. (${Math.ceil(calcLine(it, c.amount, c.unit) * 100) / 100} АР)`);
         });
         lines.push(`Итого: ${document.getElementById("cartTotal").textContent}`);
-        navigator.clipboard.writeText(lines.join("
-"));
+        navigator.clipboard.writeText(lines.join("\n"));
         showToast("Список заказа скопирован!");
     });
 
