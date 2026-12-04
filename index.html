@@ -668,6 +668,18 @@ function getItemIconSVG(name, groupName) {
 
   return getGroupIconSVG(groupName || name);
 }
+const PROMOCODES = {
+  "ROME10": 10,
+  "START": 5,
+  "VIP20": 20
+};
+
+let allItems = [];
+let cart = JSON.parse(localStorage.getItem("rome_cart_v4") || "[]");
+let activePromo = null;
+let cardState = {};
+let openGroups = {};
+
 function parseCSV(text) {
   const rows = [];
   let row = [];
@@ -939,7 +951,7 @@ function renderCatalog() {
     const jsGroup = groupName.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
     const isOpen = query.length > 0 ? true : !!openGroups[groupName];
     const previewNames = items.slice(0, 5).map(x => x.name).join(", ") + (items.length > 5 ? "..." : "");
-    const groupSvg = typeof getGroupIconSVG === "function" ? getGroupIconSVG(groupName) : "";
+    const groupSvg = (typeof getGroupIconSVG === "function") ? getGroupIconSVG(groupName) : "";
 
     html += `
       <div class="group-tile ${isOpen ? "open" : ""}">
@@ -970,7 +982,7 @@ function renderCatalog() {
         const lotBadge = (item.stepQty > 1 || item.stepUnit !== "stack")
           ? `<span class="lot-badge">Партия: ${item.stepQty} ${unitLabel(item.stepUnit)}</span>`
           : "";
-        const itemSvg = typeof getItemIconSVG === "function" ? getItemIconSVG(item.name, item.group) : "";
+        const itemSvg = (typeof getItemIconSVG === "function") ? getItemIconSVG(item.name, item.group) : "";
 
         html += `
           <div class="p-card">
