@@ -762,7 +762,7 @@ function getTextureCandidates(rawName, isGroup) {
   if (n.includes("топор")) list.push(`${mat}_axe.png`);
   if (n.includes("лопат")) list.push(`${mat}_shovel.png`);
   if (n.includes("шлем")) list.push(`${mat}_helmet.png`);
-  if (n.includes("нагруд")) list.push(${mat}_chestplate.png);
+  return `<img src="textures/block/${f}" alt="" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated;">`;
 if (n.includes("понож") || n.includes("штан")) list.push(${mat}_leggings.png);
 if (n.includes("ботин")) list.push(${mat}_boots.png);
 if (n.includes("золот") && n.includes("морков")) list.push("golden_carrot.png");
