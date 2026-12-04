@@ -668,6 +668,11 @@ function getItemIconSVG(name, groupName) {
 
   return getGroupIconSVG(groupName || name);
 }
+let allItems = [];
+let cart = JSON.parse(localStorage.getItem("rome_cart_v4") || "[]");
+let activePromo = null;
+let cardState = {};
+let openGroups = {};
 
 
 function parseCSV(text) {
