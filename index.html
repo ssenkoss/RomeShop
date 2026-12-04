@@ -626,16 +626,49 @@ function getTextureCandidates(rawName, isGroup) {
     else if (n.includes("мед") || n.includes("мёд")) list.push("honey_block_side.png", "honey_bottle.png");
     else if (n.includes("механизм") || n.includes("редстоун")) list.push("observer_front.png", "repeater.png");
     else if (n.includes("книг")) list.push("enchanted_book.png");
-    else if (n.includes("оруж") || n.includes("инструм")) list.push("netherite_sword.png", "diamond_sword.png");
-    else if (n.includes("брон")) list.push("netherite_chestplate.png", "diamond_chestplate.png");
+    else if (n.includes("незерит") && n.includes("оруж")) list.push("netherite_sword.png");
+    else if (n.includes("алмаз") && n.includes("оруж")) list.push("diamond_sword.png");
+    else if (n.includes("оруж") || n.includes("инструм")) list.push("bow.png", "crossbow.png", "diamond_sword.png");
+    else if (n.includes("незерит") && n.includes("брон")) list.push("netherite_chestplate.png");
+    else if (n.includes("брон")) list.push("diamond_chestplate.png");
     else if (n.includes("еда")) list.push("golden_carrot.png");
     else if (n.includes("аксолот")) list.push("axolotl_bucket.png");
     else if (n.includes("рог")) list.push("goat_horn.png");
-    else if (n.includes("квамп") || n.includes("свет")) list.push("shroomlight.png", "sea_lantern.png");
+    else if (n.includes("квамп")) list.push("pearlescent_froglight_side.png", "ochre_froglight_side.png", "verdant_froglight_side.png");
+    else if (n.includes("камен")) list.push("cobblestone.png", "stone.png", "deepslate.png");
+    else if (n.includes("песч")) list.push("sand.png", "sandstone.png");
+    else if (n.includes("адск")) list.push("netherrack.png", "nether_bricks.png", "quartz_block_side.png");
+    else if (n.includes("металл") || n.includes("ценн")) list.push("emerald.png", "diamond.png", "gold_ingot.png");
+    else if (n.includes("проч")) list.push("totem_of_undying.png", "firework_rocket.png", "ender_pearl.png");
     return list;
   }
 
+  if (n.includes("малахит") && n.includes("квамп")) list.push("verdant_froglight_side.png");
+  else if (n.includes("охрист") && n.includes("квамп")) list.push("ochre_froglight_side.png");
+  else if (n.includes("перламутр") && n.includes("квамп")) list.push("pearlescent_froglight_side.png");
+  else if (n.includes("квамп")) list.push("pearlescent_froglight_side.png", "ochre_froglight_side.png", "verdant_froglight_side.png");
+
   if (n.includes("кальцит")) list.push("calcite.png");
+  if (n.includes("булыж")) list.push("cobblestone.png");
+  if (n.includes("глубин") && n.includes("слан")) list.push("deepslate.png", "cobbled_deepslate.png");
+  if (n.includes("камен")) list.push("stone.png");
+  if (n.includes("песчаник")) list.push("sandstone.png");
+  if (n.includes("песок душ")) list.push("soul_sand.png");
+  if (n.includes("песок")) list.push("sand.png");
+  if (n.includes("магм")) list.push("magma.png");
+  if (n.includes("незер") && n.includes("кирпич")) list.push("nether_bricks.png");
+  if (n.includes("кварц")) list.push("quartz_block_side.png", "quartz.png");
+
+  if (n.includes("изумруд") && n.includes("блок")) list.push("emerald_block.png");
+  else if (n.includes("изумруд")) list.push("emerald.png");
+  if (n.includes("золот") && n.includes("блок")) list.push("gold_block.png");
+  else if (n.includes("золот") && n.includes("слит")) list.push("gold_ingot.png");
+  if (n.includes("желез") && n.includes("блок")) list.push("iron_block.png");
+  else if (n.includes("желез") && n.includes("слит")) list.push("iron_ingot.png");
+  if (n.includes("алмаз") && n.includes("блок")) list.push("diamond_block.png");
+  else if (n.includes("незерит") && n.includes("блок")) list.push("netherite_block.png");
+  else if (n.includes("незерит") && n.includes("слит")) list.push("netherite_ingot.png");
+
   if (n.includes("наблюдат")) list.push("observer_front.png");
   if (n.includes("выбрасыват")) list.push("dropper_front.png");
   if (n.includes("раздатчик")) list.push("dispenser_front.png");
@@ -702,6 +735,8 @@ function getTextureCandidates(rawName, isGroup) {
   if (n.includes("арбалет")) list.push("crossbow.png");
   if (n.includes("лук")) list.push("bow.png");
   if (n.includes("щит")) list.push("shield.png");
+  if (n.includes("фейерверк")) list.push("firework_rocket.png");
+  if (n.includes("эндер") && n.includes("жемч")) list.push("ender_pearl.png");
 
   const mat = n.includes("алмаз") ? "diamond" : "netherite";
   if (n.includes("меч")) list.push(`${mat}_sword.png`);
@@ -714,6 +749,7 @@ function getTextureCandidates(rawName, isGroup) {
   if (n.includes("ботин")) list.push(`${mat}_boots.png`);
 
   if (n.includes("золот") && n.includes("морков")) list.push("golden_carrot.png");
+  if (n.includes("морков")) list.push("carrot.png");
   if (n.includes("зачар") && n.includes("яблок")) list.push("enchanted_golden_apple.png");
   if (n.includes("золот") && n.includes("яблок")) list.push("golden_apple.png");
   if (n.includes("яблок")) list.push("apple.png");
@@ -724,13 +760,11 @@ function getTextureCandidates(rawName, isGroup) {
   if (n.includes("светящ") && n.includes("ягод")) list.push("glow_berries.png");
   if (n.includes("тыкв")) list.push("pumpkin_side.png");
   if (n.includes("арбуз")) list.push("melon_side.png");
-  if (n.includes("квамп") || n.includes("грибосвет")) list.push("shroomlight.png");
+  if (n.includes("грибосвет")) list.push("shroomlight.png");
   if (n.includes("морск") && n.includes("фонар")) list.push("sea_lantern.png");
   if (n.includes("светокам")) list.push("glowstone.png");
-
   return list;
 }
-
 function handleTexError(img) {
   const list = (img.dataset.fallbacks || "").split("|").filter(Boolean);
   if (list.length > 0) {
