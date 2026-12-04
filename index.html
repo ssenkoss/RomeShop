@@ -1,1108 +1,1104 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="purple" data-anim="slow">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Римская Мечта — Магазин</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏛️</text></svg>">
-    <style>
-        :root {
-            --bg-primary: #13111c;
-            --bg-secondary: #1e1b2e;
-            --bg-card: #252236;
-            --bg-card-hover: #2d2942;
-            --accent-gold: #f5b942;
-            --accent-gold-hover: #ffca5c;
-            --accent-purple: #8b5cf6;
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --border-color: #36324d;
-            --success: #10b981;
-            --danger: #ef4444;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Римская Мечта — Магазин</title>
+<style>
+:root, [data-theme="purple"] {
+  --bg: #13111c;
+  --bg2: #1c1929;
+  --card: #242034;
+  --card-hover: #2d2842;
+  --brd: #383152;
+  --acc: #9b72cf;
+  --acc-hover: #b18ce0;
+  --acc-soft: rgba(155, 114, 207, 0.16);
+  --gold: #f5b942;
+  --gold-hover: #ffca5c;
+  --txt: #f3effa;
+  --mut: #a49bb8;
+  --ok: #4cc38a;
+  --err: #e56b6f;
+  --r: 14px;
+  --t: 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-        }
+[data-theme="dark"] {
+  --bg: #0f1115;
+  --bg2: #171a21;
+  --card: #1f242d;
+  --card-hover: #272d38;
+  --brd: #2f3746;
+  --acc: #60a5fa;
+  --acc-hover: #7bb6fc;
+  --acc-soft: rgba(96, 165, 250, 0.16);
+  --gold: #fbbf24;
+  --gold-hover: #fcd34d;
+  --txt: #f3f4f6;
+  --mut: #9ca3af;
+}
 
-        body {
-            background-color: var(--bg-primary);
-            color: var(--text-primary);
-            line-height: 1.5;
-            min-height: 100vh;
-            padding-bottom: 60px;
-        }
+[data-theme="light"] {
+  --bg: #f4f2f8;
+  --bg2: #ffffff;
+  --card: #ffffff;
+  --card-hover: #f9f7fc;
+  --brd: #dfd8ec;
+  --acc: #7c4dff;
+  --acc-hover: #6534eb;
+  --acc-soft: rgba(124, 77, 255, 0.12);
+  --gold: #d97706;
+  --gold-hover: #b45309;
+  --txt: #1f1b29;
+  --mut: #6b627d;
+}
 
-        header {
-            background-color: var(--bg-secondary);
-            border-bottom: 1px solid var(--border-color);
-            padding: 16px 24px;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-        }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--txt);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  line-height: 1.45;
+  min-height: 100vh;
+  transition: background var(--t), color var(--t);
+}
 
-        .header-inner {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 20px 18px 80px; }
 
-        .logo {
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: var(--accent-gold);
-            letter-spacing: 0.5px;
-            text-shadow: 0 2px 10px rgba(245, 185, 66, 0.25);
-        }
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+  background: var(--bg2);
+  border: 1px solid var(--brd);
+  border-radius: var(--r);
+  margin-bottom: 18px;
+}
 
-        .container {
-            max-width: 1200px;
-            margin: 24px auto;
-            padding: 0 20px;
-        }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand-title {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--gold);
+  letter-spacing: 0.3px;
+}
+.brand-sub {
+  font-size: 0.85rem;
+  color: var(--mut);
+}
 
-        .nav-bar {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 24px;
-        }
+.nav-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 
-        .tabs {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
+.tab-btn {
+  background: var(--card);
+  color: var(--txt);
+  border: 1px solid var(--brd);
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--t);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.tab-btn:hover { background: var(--card-hover); border-color: var(--acc); }
+.tab-btn.active {
+  background: var(--gold);
+  color: #16131f;
+  border-color: var(--gold);
+  font-weight: 700;
+}
 
-        .tab-btn {
-            background-color: var(--bg-secondary);
-            color: var(--text-primary);
-            border: 1px solid var(--border-color);
-            padding: 10px 18px;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 0.95rem;
-            font-weight: 600;
-            transition: all 0.45s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
+.icon-btn {
+  background: var(--card);
+  color: var(--txt);
+  border: 1px solid var(--brd);
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  transition: all var(--t);
+}
+.icon-btn:hover { border-color: var(--acc); background: var(--card-hover); }
 
-        .tab-btn:hover {
-            background-color: var(--bg-card-hover);
-            border-color: var(--accent-gold);
-        }
+.controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.search-box {
+  flex: 1;
+  min-width: 240px;
+  background: var(--bg2);
+  color: var(--txt);
+  border: 1px solid var(--brd);
+  border-radius: 11px;
+  padding: 11px 16px;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color var(--t);
+}
+.search-box:focus { border-color: var(--acc); }
 
-        .tab-btn.active {
-            background-color: var(--accent-gold);
-            color: #13111c;
-            border-color: var(--accent-gold);
-        }
+.select-box {
+  background: var(--bg2);
+  color: var(--txt);
+  border: 1px solid var(--brd);
+  border-radius: 11px;
+  padding: 11px 14px;
+  font-size: 0.92rem;
+  outline: none;
+  cursor: pointer;
+  min-width: 170px;
+}
 
-        .refresh-btn {
-            background-color: var(--accent-gold);
-            color: #13111c;
-            border: none;
-            padding: 10px 16px;
-            border-radius: 10px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.45s ease;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
+.status-banner {
+  background: var(--bg2);
+  border: 1px solid var(--brd);
+  border-radius: var(--r);
+  padding: 24px;
+  text-align: center;
+  color: var(--mut);
+  font-size: 0.98rem;
+  margin-bottom: 20px;
+}
+.status-banner.err { border-color: var(--err); color: var(--err); }
 
-        .refresh-btn:hover {
-            background-color: var(--accent-gold-hover);
-            transform: translateY(-1px);
-        }
+.group-section {
+  margin-bottom: 28px;
+}
+.group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: var(--bg2);
+  border: 1px solid var(--brd);
+  border-left: 4px solid var(--acc);
+  border-radius: 11px;
+  margin-bottom: 14px;
+}
+.group-title {
+  font-size: 1.12rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  color: var(--txt);
+}
+.group-count {
+  font-size: 0.82rem;
+  color: var(--mut);
+  margin-left: 8px;
+  font-weight: 500;
+}
+.group-add-btn {
+  background: var(--acc-soft);
+  color: var(--acc-hover);
+  border: 1px solid var(--acc);
+  padding: 6px 13px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--t);
+}
+.group-add-btn:hover {
+  background: var(--acc);
+  color: #fff;
+}
 
-        .controls-panel {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 24px;
-        }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  gap: 14px;
+}
 
-        .search-input, .select-filter {
-            background-color: var(--bg-secondary);
-            border: 1px solid var(--border-color);
-            color: var(--text-primary);
-            padding: 12px 16px;
-            border-radius: 10px;
-            font-size: 0.95rem;
-            outline: none;
-            transition: border-color 0.45s ease;
-        }
+.p-card {
+  background: var(--card);
+  border: 1px solid var(--brd);
+  border-radius: var(--r);
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  position: relative;
+  transition: transform var(--t), border-color var(--t), background var(--t), box-shadow var(--t);
+}
+.p-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--acc);
+  background: var(--card-hover);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
 
-        .search-input {
-            flex: 1;
-            min-width: 240px;
-        }
+.p-top {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.p-class {
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--acc-soft);
+  color: var(--acc-hover);
+}
+.p-name {
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--txt);
+}
+.p-price {
+  font-size: 0.88rem;
+  color: var(--gold);
+  font-weight: 600;
+}
+.p-price.no-price {
+  color: var(--mut);
+  font-weight: 500;
+}
 
-        .search-input:focus, .select-filter:focus {
-            border-color: var(--accent-gold);
-        }
+.unit-switch {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  background: var(--bg);
+  padding: 4px;
+  border-radius: 9px;
+  border: 1px solid var(--brd);
+}
+.unit-btn {
+  background: transparent;
+  color: var(--mut);
+  border: none;
+  padding: 5px 4px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--t);
+}
+.unit-btn:hover { color: var(--txt); }
+.unit-btn.active {
+  background: var(--acc);
+  color: #fff;
+}
 
-        .status-box {
-            background-color: var(--bg-secondary);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 20px;
-            text-align: center;
-            color: var(--text-secondary);
-            margin-bottom: 20px;
-        }
+.p-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.qty-box {
+  display: flex;
+  align-items: center;
+  background: var(--bg);
+  border: 1px solid var(--brd);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.qty-btn {
+  background: transparent;
+  color: var(--txt);
+  border: none;
+  width: 28px;
+  height: 34px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.qty-btn:hover { background: var(--acc-soft); }
+.qty-val {
+  min-width: 28px;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
 
-        .status-box.error {
-            border-color: var(--danger);
-            color: #fca5a5;
-        }
+.add-btn {
+  flex: 1;
+  background: var(--acc);
+  color: #fff;
+  border: none;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--t), transform 0.15s;
+}
+.add-btn:hover { background: var(--acc-hover); }
+.add-btn:active { transform: scale(0.97); }
+.add-btn.added { background: var(--ok); }
 
-        .group-section {
-            margin-bottom: 32px;
-            background-color: rgba(30, 27, 46, 0.55);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 20px;
-            transition: all 0.5s ease;
-        }
+.panel {
+  display: none;
+  background: var(--bg2);
+  border: 1px solid var(--brd);
+  border-radius: var(--r);
+  padding: 20px;
+}
+.panel.active { display: block; }
 
-        .group-header {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 18px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid var(--border-color);
-        }
+.cart-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.cart-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--card);
+  border: 1px solid var(--brd);
+  border-radius: 11px;
+  padding: 12px 15px;
+}
+.cart-item-info { flex: 1; min-width: 180px; }
+.cart-item-title { font-weight: 700; font-size: 0.98rem; }
+.cart-item-sub { font-size: 0.83rem; color: var(--mut); }
 
-        .group-title {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--accent-gold);
-            text-transform: capitalize;
-        }
+.promo-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.cart-summary {
+  background: var(--card);
+  border: 1px solid var(--brd);
+  border-radius: 11px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.sum-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.95rem;
+}
+.sum-total {
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: var(--gold);
+  border-top: 1px solid var(--brd);
+  padding-top: 10px;
+  margin-top: 4px;
+}
 
-        .group-add-all-btn {
-            background-color: rgba(245, 185, 66, 0.14);
-            color: var(--accent-gold);
-            border: 1px solid rgba(245, 185, 66, 0.4);
-            padding: 8px 14px;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.45s ease;
-        }
+.primary-btn {
+  background: var(--gold);
+  color: #16131f;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background var(--t);
+}
+.primary-btn:hover { background: var(--gold-hover); }
 
-        .group-add-all-btn:hover {
-            background-color: var(--accent-gold);
-            color: #13111c;
-        }
+.danger-btn {
+  background: transparent;
+  color: var(--err);
+  border: 1px solid var(--err);
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.danger-btn:hover { background: rgba(229, 107, 111, 0.14); }
 
-        .products-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-            gap: 16px;
-        }
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.form-group label {
+  font-size: 0.88rem;
+  color: var(--mut);
+  font-weight: 600;
+}
+.textarea-box {
+  background: var(--bg);
+  color: var(--txt);
+  border: 1px solid var(--brd);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  min-height: 90px;
+  resize: vertical;
+  outline: none;
+}
+.textarea-box:focus { border-color: var(--acc); }
 
-        .product-card {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 12px;
-            transition: transform 0.45s ease, border-color 0.45s ease, background-color 0.45s ease;
-        }
+.toast {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  background: var(--card);
+  color: var(--txt);
+  border: 1px solid var(--acc);
+  padding: 12px 18px;
+  border-radius: 11px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px);
+  transition: all 0.3s ease;
+  z-index: 999;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
 
-        .product-card:hover {
-            transform: translateY(-3px);
-            border-color: var(--accent-gold);
-            background-color: var(--bg-card-hover);
-        }
+.menu-wrap { position: relative; }
+.dropdown {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  background: var(--bg2);
+  border: 1px solid var(--brd);
+  border-radius: 11px;
+  padding: 8px;
+  min-width: 190px;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.35);
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 50;
+}
+.dropdown.open { display: flex; }
+.drop-item {
+  background: transparent;
+  color: var(--txt);
+  border: none;
+  text-align: left;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.drop-item:hover { background: var(--card-hover); }
 
-        .product-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 8px;
-        }
-
-        .product-name {
-            font-size: 1.05rem;
-            font-weight: 700;
-            color: var(--text-primary);
-            word-break: break-word;
-        }
-
-        .product-class {
-            font-size: 0.75rem;
-            background-color: rgba(139, 92, 246, 0.2);
-            color: #c4b5fd;
-            padding: 3px 8px;
-            border-radius: 6px;
-            white-space: nowrap;
-        }
-
-        .product-meta {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            display: flex;
-            justify-content: space-between;
-        }
-
-        .unit-switcher {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-            background-color: var(--bg-primary);
-            padding: 4px;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-        }
-
-        .unit-btn {
-            background: transparent;
-            border: none;
-            color: var(--text-secondary);
-            padding: 6px 4px;
-            border-radius: 6px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.4s ease;
-        }
-
-        .unit-btn.active {
-            background-color: var(--accent-purple);
-            color: #ffffff;
-        }
-
-        .qty-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
-        .qty-controls {
-            display: flex;
-            align-items: center;
-            background-color: var(--bg-primary);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            overflow: hidden;
-        }
-
-        .qty-btn {
-            background: transparent;
-            border: none;
-            color: var(--text-primary);
-            width: 30px;
-            height: 32px;
-            font-size: 1.1rem;
-            cursor: pointer;
-            transition: background-color 0.35s ease;
-        }
-
-        .qty-btn:hover {
-            background-color: var(--bg-card-hover);
-        }
-
-        .qty-input {
-            width: 44px;
-            background: transparent;
-            border: none;
-            color: var(--text-primary);
-            text-align: center;
-            font-weight: 700;
-            font-size: 0.9rem;
-            outline: none;
-        }
-
-        .add-to-cart-btn {
-            flex: 1;
-            background-color: var(--accent-gold);
-            color: #13111c;
-            border: none;
-            padding: 8px 12px;
-            border-radius: 8px;
-            font-weight: 700;
-            font-size: 0.88rem;
-            cursor: pointer;
-            transition: all 0.45s ease;
-        }
-
-        .add-to-cart-btn:hover {
-            background-color: var(--accent-gold-hover);
-        }
-
-        .section-view {
-            display: none;
-            animation: fadeIn 0.5s ease;
-        }
-
-        .section-view.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .cart-panel, .suggest-panel {
-            background-color: var(--bg-secondary);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 24px;
-        }
-
-        .cart-item {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            padding: 14px 0;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .cart-item-info {
-            flex: 1;
-            min-width: 200px;
-        }
-
-        .cart-item-title {
-            font-weight: 700;
-            font-size: 1rem;
-        }
-
-        .cart-item-sub {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-        }
-
-        .remove-btn {
-            background-color: rgba(239, 68, 68, 0.15);
-            color: #fca5a5;
-            border: 1px solid rgba(239, 68, 68, 0.4);
-            padding: 6px 10px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.4s ease;
-        }
-
-        .remove-btn:hover {
-            background-color: var(--danger);
-            color: #fff;
-        }
-
-        .promo-box {
-            display: flex;
-            gap: 10px;
-            margin-top: 20px;
-            flex-wrap: wrap;
-        }
-
-        .summary-box {
-            margin-top: 20px;
-            padding-top: 16px;
-            border-top: 1px solid var(--border-color);
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .summary-total {
-            font-size: 1.3rem;
-            font-weight: 800;
-            color: var(--accent-gold);
-        }
-
-        .order-textarea {
-            width: 100%;
-            min-height: 130px;
-            background-color: var(--bg-primary);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            color: var(--text-primary);
-            padding: 12px;
-            font-size: 0.9rem;
-            resize: vertical;
-        }
-
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        .form-label {
-            display: block;
-            margin-bottom: 6px;
-            font-weight: 600;
-            color: var(--text-secondary);
-        }
-
-        .toast {
-            position: fixed;
-            bottom: 24px;
-            right: 24px;
-            background-color: var(--bg-card);
-            border: 1px solid var(--accent-gold);
-            color: var(--text-primary);
-            padding: 12px 20px;
-            border-radius: 10px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-            opacity: 0;
-            pointer-events: none;
-            transform: translateY(10px);
-            transition: all 0.45s ease;
-            z-index: 999;
-        }
-
-        .toast.show {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    </style>
+@media (max-width: 600px) {
+  .grid { grid-template-columns: 1fr; }
+  header { padding: 12px 14px; }
+}
+</style>
 </head>
 <body>
-    <header>
-        <div class="header-inner">
-            <div class="logo">Римская Мечта</div>
-        </div>
-    </header>
-
-    <div class="container">
-        <div class="nav-bar">
-            <div class="tabs">
-                <button class="tab-btn active" data-tab="catalog" onclick="switchTab('catalog')">📦 Ассортимент</button>
-                <button class="tab-btn" data-tab="cart" onclick="switchTab('cart')">🛒 Корзина (<span id="cartCount">0</span>)</button>
-                <button class="tab-btn" data-tab="suggest" onclick="switchTab('suggest')">💡 Предложения</button>
-            </div>
-            <button class="refresh-btn" onclick="loadProducts()">🔄 Обновить</button>
-        </div>
-
-        <div id="catalogView" class="section-view active">
-            <div class="controls-panel">
-                <input type="text" id="searchInput" class="search-input" placeholder="Поиск товара (например: дерево, бетон)..." oninput="renderCatalog()">
-                <select id="classFilter" class="select-filter" onchange="renderCatalog()">
-                    <option value="">Все классы</option>
-                </select>
-            </div>
-            <div id="statusBox" class="status-box">Загрузка ассортимента...</div>
-            <div id="catalogContainer"></div>
-        </div>
-
-        <div id="cartView" class="section-view">
-            <div class="cart-panel">
-                <h2 style="margin-bottom: 16px; color: var(--accent-gold);">Ваша корзина</h2>
-                <div id="cartItemsContainer"></div>
-                <div class="promo-box">
-                    <input type="text" id="promoInput" class="search-input" placeholder="Введите промокод">
-                    <button class="refresh-btn" onclick="applyPromo()">Применить</button>
-                </div>
-                <div id="promoStatus" style="margin-top: 8px; font-size: 0.9rem; color: var(--success);"></div>
-                <div class="summary-box">
-                    <div class="summary-total" id="cartTotal">Итого: 0 АР</div>
-                    <textarea id="orderOutput" class="order-textarea" readonly placeholder="Здесь появится готовый текст заказа..."></textarea>
-                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                        <button class="refresh-btn" onclick="copyOrderText()">📋 Скопировать заказ</button>
-                        <button class="remove-btn" onclick="clearCart()">🗑️ Очистить корзину</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div id="suggestView" class="section-view">
-            <div class="suggest-panel">
-                <h2 style="margin-bottom: 16px; color: var(--accent-gold);">Предложить товар или идею</h2>
-                <div class="form-group">
-                    <label class="form-label">Ваш ник в игре</label>
-                    <input type="text" id="suggestNick" class="search-input" style="width: 100%;" placeholder="Например: Steve">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Что добавить в магазин?</label>
-                    <input type="text" id="suggestItem" class="search-input" style="width: 100%;" placeholder="Название товара или пожелание">
-                </div>
-                <button class="refresh-btn" onclick="sendSuggestion()">Отправить предложение</button>
-                <div id="suggestStatus" style="margin-top: 12px; font-size: 0.9rem;"></div>
-            </div>
-        </div>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div>
+        <div class="brand-title">Римская Мечта</div>
+        <div class="brand-sub">Каталог ресурсов и блоков</div>
+      </div>
     </div>
 
-    <div id="toast" class="toast"></div>
+    <div class="nav-bar">
+      <button class="tab-btn active" id="tab-catalog" onclick="switchTab('catalog')">Ассортимент</button>
+      <button class="tab-btn" id="tab-cart" onclick="switchTab('cart')">Корзина (<span id="cart-count">0</span>)</button>
+      <button class="tab-btn" id="tab-suggest" onclick="switchTab('suggest')">Предложения</button>
+      <button class="tab-btn" onclick="loadCatalog(true)">Обновить</button>
+
+      <div class="menu-wrap">
+        <button class="icon-btn" onclick="toggleThemeMenu()" title="Смена темы">⋮</button>
+        <div class="dropdown" id="theme-menu">
+          <button class="drop-item" onclick="setTheme('purple')">Мягко-фиолетовая</button>
+          <button class="drop-item" onclick="setTheme('dark')">Тёмная</button>
+          <button class="drop-item" onclick="setTheme('light')">Светлая</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="view-catalog">
+    <div class="controls">
+      <input type="text" id="search-input" class="search-box" placeholder="Поиск товара (например: бетон, дуб, шерсть)..." oninput="renderCatalog()">
+      <select id="class-filter" class="select-box" onchange="renderCatalog()">
+        <option value="">Все классы</option>
+      </select>
+    </div>
+
+    <div id="catalog-status" class="status-banner">Загрузка ассортимента...</div>
+    <div id="catalog-container"></div>
+  </section>
+
+  <section id="view-cart" class="panel">
+    <h2 style="margin-bottom: 14px;">Ваш заказ</h2>
+    <div id="cart-items" class="cart-list"></div>
+
+    <div class="promo-row">
+      <input type="text" id="promo-input" class="search-box" placeholder="Введите промокод (например: ROME10)" style="max-width: 280px;">
+      <button class="tab-btn" onclick="applyPromo()">Применить</button>
+    </div>
+    <div id="promo-msg" style="font-size: 0.85rem; margin-bottom: 12px; color: var(--mut);"></div>
+
+    <div class="cart-summary" id="cart-summary"></div>
+
+    <div class="form-group">
+      <label for="order-nick">Ваш игровой ник / комментарий к заказу:</label>
+      <input type="text" id="order-nick" class="search-box" placeholder="Например: ssenkoss (доставка на спавн)">
+    </div>
+
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+      <button class="primary-btn" onclick="copyOrder()">Скопировать заказ</button>
+      <button class="danger-btn" onclick="clearCart()">Очистить корзину</button>
+    </div>
+  </section>
+
+  <section id="view-suggest" class="panel">
+    <h2 style="margin-bottom: 8px;">Предложить товар или идею</h2>
+    <p style="color: var(--mut); font-size: 0.9rem; margin-bottom: 16px;">Заявка отправится напрямую в таблицу магазина.</p>
+
+    <div class="form-group">
+      <label for="sug-nick">Ваш ник</label>
+      <input type="text" id="sug-nick" class="search-box" placeholder="Игровой ник">
+    </div>
+    <div class="form-group">
+      <label for="sug-item">Какой товар добавить / предложение</label>
+      <textarea id="sug-item" class="textarea-box" placeholder="Например: Добавить незеритовые слитки по 4 стака или снизить цену на бетон"></textarea>
+    </div>
+
+    <button class="primary-btn" id="sug-submit-btn" onclick="sendSuggestion()">Отправить предложение</button>
+    <div id="sug-status" style="margin-top: 12px; font-size: 0.9rem;"></div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
 <script>
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxSY0lZR6W_jdZ9gHxJ12lhr0vGsocbBqArJO9pd1H22vwqjdvxI7PlDu0fjuabYc7VQQ/exec';
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRmk_APF1n34WRVz7PIr7wVSwkt0EyWAso-fhFf_IGS09MKpzl_CRK1i4I7SdADdON_KGKA5KaFFe_W/pub?gid=758007461&single=true&output=csv";
+const SUGGESTIONS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby87PwQh_tNiRznQPdb-WCmp4xPYWdUZjM3ftyUKG3wlFJ9ivrtGwxddINsyrCdTX2u/exec";
 
-const STACK_SIZE = 64;
-const DOUBLE_CHEST_STACKS = 54;
-const DOUBLE_CHEST_ITEMS = DOUBLE_CHEST_STACKS * STACK_SIZE;
-
-const PROMO_CODES = {
-  'ROME10': { discount: 0.10, label: 'Скидка 10%' },
-  'START': { discount: 0.15, label: 'Скидка 15% для новичков' },
-  'VIP20': { discount: 0.20, label: 'VIP скидка 20%' }
+const PROMOCODES = {
+  "ROME10": 10,
+  "START": 5,
+  "VIP20": 20
 };
 
 let allItems = [];
-let allGroups = [];
-let activeCategory = 'all';
-let cart = [];
-let appliedPromo = null;
-let cardUnits = {};
+let cart = JSON.parse(localStorage.getItem("rome_cart_v3") || "[]");
+let activePromo = null;
+let selectedUnits = {};
 
-function switchTab(tabName) {
-  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-  document.querySelectorAll('.tab-content').forEach(sec => sec.classList.remove('active'));
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let inQuotes = false;
 
-  const targetBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
-  const targetSec = document.getElementById(`tab-${tabName}`);
-  if (targetBtn) targetBtn.classList.add('active');
-  if (targetSec) targetSec.classList.add('active');
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const next = text[i + 1];
 
-  if (tabName === 'cart') {
-    renderCart();
+    if (inQuotes) {
+      if (ch === '"' && next === '"') {
+        field += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        field += ch;
+      }
+    } else {
+      if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        row.push(field.trim());
+        field = "";
+      } else if (ch === '\r' && next === '\n') {
+        row.push(field.trim());
+        rows.push(row);
+        row = [];
+        field = "";
+        i++;
+      } else if (ch === '\n' || ch === '\r') {
+        row.push(field.trim());
+        rows.push(row);
+        row = [];
+        field = "";
+      } else {
+        field += ch;
+      }
+    }
   }
+  if (field.length > 0 || row.length > 0) {
+    row.push(field.trim());
+    rows.push(row);
+  }
+  return rows;
 }
 
-function showToast(message, isError = false) {
-  const container = document.getElementById('toast-container') || createToastContainer();
-  const toast = document.createElement('div');
-  toast.className = `toast ${isError ? 'error' : ''}`;
-  toast.textContent = message;
-  container.appendChild(toast);
-  setTimeout(() => {
-    toast.classList.add('hide');
-    setTimeout(() => toast.remove(), 300);
-  }, 2600);
+function normalizeUnit(u) {
+  if (!u) return "stack";
+  const s = u.toLowerCase();
+  if (s.includes("дабл") || s.includes("double")) return "double";
+  if (s.includes("стак") || s.includes("stack")) return "stack";
+  if (s.includes("шт") || s.includes("ед") || s.includes("pcs")) return "pcs";
+  return "stack";
 }
 
-function createToastContainer() {
-  const div = document.createElement('div');
-  div.id = 'toast-container';
-  div.className = 'toast-container';
-  document.body.appendChild(div);
-  return div;
+function unitToPieces(unit) {
+  if (unit === "double") return 3456;
+  if (unit === "stack") return 64;
+  return 1;
 }
 
-function normalizeUnit(rawUnit) {
-  const u = String(rawUnit || '').toLowerCase().trim();
-  if (u.includes('дабл') || u.includes('двойн')) return 'double';
-  if (u.includes('стак')) return 'stack';
-  return 'pcs';
+function unitLabel(unit) {
+  if (unit === "double") return "дабл";
+  if (unit === "stack") return "стак";
+  return "шт.";
 }
 
-function unitToPieces(amount, unit) {
-  if (unit === 'double') return amount * DOUBLE_CHEST_ITEMS;
-  if (unit === 'stack') return amount * STACK_SIZE;
-  return amount;
-}
+function formatQty(pieces) {
+  if (pieces <= 0) return "0 шт.";
+  const doubles = Math.floor(pieces / 3456);
+  const remAfterD = pieces % 3456;
+  const stacks = Math.floor(remAfterD / 64);
+  const pcs = remAfterD % 64;
 
-function formatUnitLabel(unit, count = 1) {
-  if (unit === 'double') return 'дабл';
-  if (unit === 'stack') return 'стак';
-  return 'шт.';
-}
-
-function getPricePerUnit(item, targetUnit) {
-  const basePieces = unitToPieces(item.baseQty, item.baseUnit);
-  if (!basePieces || basePieces <= 0) return item.price;
-  const pricePerPiece = item.price / basePieces;
-  const targetPieces = unitToPieces(1, targetUnit);
-  return Math.round(pricePerPiece * targetPieces * 100) / 100;
-}
-
-function formatPrice(val) {
-  if (Number.isInteger(val)) return String(val);
-  return val.toFixed(2).replace(/\.?0+$/, '');
+  const parts = [];
+  if (doubles > 0) parts.push(`${doubles} дабл`);
+  if (stacks > 0) parts.push(`${stacks} стак`);
+  if (pcs > 0) parts.push(`${pcs} шт.`);
+  return parts.join(" ");
 }
 
 async function loadProducts() {
-  const statusEl = document.getElementById('catalog-status');
-  const gridEl = document.getElementById('catalog-grid');
-  if (statusEl) {
-    statusEl.style.display = 'block';
-    statusEl.textContent = 'Загрузка ассортимента...';
-    statusEl.className = 'status-banner';
+  const container = document.getElementById("catalogContainer") || document.getElementById("catalog") || document.querySelector(".catalog-container");
+  if (container) {
+    container.innerHTML = '<div class="status-box">Загрузка ассортимента...</div>';
   }
 
   try {
-    const response = await fetch(`${SCRIPT_URL}?action=getProducts&t=${Date.now()}`);
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-    const rawData = await response.json();
-    const rows = Array.isArray(rawData) ? rawData : (rawData.items || rawData.data || []);
+    const url = SHEET_CSV_URL + "&t=" + Date.now();
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const csvText = await res.text();
+    const rows = parseCSV(csvText);
 
-    parseRows(rows);
+    const parsed = [];
+    let currentGroup = "Основное";
+    let idCounter = 1;
 
-    if (allItems.length === 0) {
-      if (statusEl) {
-        statusEl.textContent = 'Таблица загружена, но товары не найдены. Проверьте заполнение строк.';
-        statusEl.className = 'status-banner error';
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      const rawName = (r[0] || "").replace(/\s+/g, " ").trim();
+      if (!rawName) continue;
+
+      if (rawName.endsWith(":")) {
+        currentGroup = rawName.slice(0, -1).trim() || "Разное";
+        continue;
       }
-    } else if (statusEl) {
-      statusEl.style.display = 'none';
+
+      const qtyVal = parseFloat((r[1] || "1").replace(",", ".")) || 1;
+      const qtyUnit = normalizeUnit(r[2] || "стак");
+      const priceRaw = (r[3] || "").replace(",", ".").trim();
+      const hasPrice = priceRaw !== "" && !isNaN(parseFloat(priceRaw));
+      const priceVal = hasPrice ? parseFloat(priceRaw) : 0;
+      const priceUnit = normalizeUnit(r[4] || "стак");
+      const itemClass = (r[5] || "").trim() || "Без класса";
+
+      const priceUnitPieces = unitToPieces(priceUnit);
+      const pricePerPiece = hasPrice ? (priceVal / priceUnitPieces) : 0;
+
+      parsed.push({
+        id: "item_" + (idCounter++),
+        name: rawName,
+        group: currentGroup,
+        qtyVal: qtyVal,
+        qtyUnit: qtyUnit,
+        priceVal: priceVal,
+        priceUnit: priceUnit,
+        hasPrice: hasPrice,
+        pricePerPiece: pricePerPiece,
+        itemClass: itemClass
+      });
     }
 
-    renderCategories();
-    renderProducts();
+    allItems = parsed;
+    populateClassFilter();
+    renderCatalog();
+    updateCartBadge();
   } catch (err) {
-    console.error('Ошибка загрузки:', err);
-    if (statusEl) {
-      statusEl.style.display = 'block';
-      statusEl.textContent = `Ошибка загрузки таблицы: ${err.message}. Проверьте соединение или скрипт.`;
-      statusEl.className = 'status-banner error';
+    console.error("Ошибка загрузки CSV:", err);
+    if (container) {
+      container.innerHTML = `<div class="status-box error">Не удалось загрузить таблицу (${err.message}). Проверьте интернет или публикацию таблицы.</div>`;
     }
-    if (gridEl) gridEl.innerHTML = '';
   }
 }
 
-function parseRows(rows) {
-  allItems = [];
-  allGroups = [];
-  let currentGroup = 'Без группы';
-  let idx = 0;
-
-  rows.forEach((row, rowIndex) => {
-    let name = '';
-    let qtyRaw = '';
-    let qtyUnitRaw = '';
-    let priceRaw = '';
-    let priceUnitRaw = '';
-    let itemClass = '';
-
-    if (Array.isArray(row)) {
-      name = String(row[0] ?? '').trim();
-      qtyRaw = row[1];
-      qtyUnitRaw = row[2];
-      priceRaw = row[3];
-      priceUnitRaw = row[4];
-      itemClass = String(row[5] ?? '').trim();
-    } else if (row && typeof row === 'object') {
-      name = String(row['Название'] ?? row['name'] ?? row['A'] ?? '').trim();
-      qtyRaw = row['Колич'] ?? row['qty'] ?? row['B'] ?? 1;
-      qtyUnitRaw = row['Единица кол-ва'] ?? row['unit'] ?? row['C'] ?? 'стак';
-      priceRaw = row['Цена'] ?? row['price'] ?? row['D'] ?? 0;
-      priceUnitRaw = row['За что цена'] ?? row['priceUnit'] ?? row['E'] ?? 'стак';
-      itemClass = String(row['Класс'] ?? row['category'] ?? row['F'] ?? '').trim();
-    }
-
-    if (!name) return;
-    if (rowIndex === 0 && name.toLowerCase() === 'название') return;
-
-    if (name.endsWith(':')) {
-      currentGroup = name.slice(0, -1).trim();
-      if (currentGroup && !allGroups.includes(currentGroup)) {
-        allGroups.push(currentGroup);
-      }
-      return;
-    }
-
-    const parsedQty = parseFloat(String(qtyRaw).replace(',', '.')) || 1;
-    const parsedPrice = parseFloat(String(priceRaw).replace(',', '.'));
-    if (isNaN(parsedPrice)) return;
-
-    const baseUnit = normalizeUnit(qtyUnitRaw);
-    const priceUnit = normalizeUnit(priceUnitRaw);
-
-    const id = `item_${idx++}`;
-    if (!cardUnits[id]) {
-      cardUnits[id] = 'stack';
-    }
-
-    if (!allGroups.includes(currentGroup)) {
-      allGroups.push(currentGroup);
-    }
-
-    allItems.push({
-      id,
-      name,
-      group: currentGroup,
-      baseQty: parsedQty,
-      baseUnit,
-      price: parsedPrice,
-      priceUnit,
-      itemClass: itemClass || currentGroup
-    });
-  });
+function populateClassFilter() {
+  const select = document.getElementById("classFilter") || document.querySelector("select");
+  if (!select) return;
+  const current = select.value;
+  const classes = Array.from(new Set(allItems.map(x => x.itemClass).filter(c => c && c !== "Без класса")));
+  select.innerHTML = '<option value="all">Все классы</option>' +
+    classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+  if (classes.includes(current)) select.value = current;
 }
 
-function renderCategories() {
-  const bar = document.getElementById('category-filters');
-  if (!bar) return;
-
-  const classes = Array.from(new Set(allItems.map(i => i.itemClass).filter(Boolean)));
-  let html = `<button class="cat-chip ${activeCategory === 'all' ? 'active' : ''}" onclick="setCategory('all')">Все</button>`;
-  classes.forEach(cls => {
-    const safeCls = cls.replace(/'/g, "\\'");
-    html += `<button class="cat-chip ${activeCategory === cls ? 'active' : ''}" onclick="setCategory('${safeCls}')">${escapeHtml(cls)}</button>`;
-  });
-  bar.innerHTML = html;
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
-function setCategory(cat) {
-  activeCategory = cat;
-  renderCategories();
-  renderProducts();
+function getCardUnit(itemId) {
+  return selectedUnits[itemId] || "stack";
 }
 
-function setCardUnit(itemId, unit) {
-  cardUnits[itemId] = unit;
-  renderProducts();
+function setCardUnit(itemId, unit, evt) {
+  if (evt) evt.stopPropagation();
+  selectedUnits[itemId] = unit;
+  renderCatalog();
 }
 
-function renderProducts() {
-  const container = document.getElementById('catalog-grid');
+function calcDisplayPrice(item, unit) {
+  if (!item.hasPrice) return "Цена не указана";
+  const pieces = unitToPieces(unit);
+  const raw = item.pricePerPiece * pieces;
+  const rounded = Math.round(raw * 100) / 100;
+  return `${rounded} ар / ${unitLabel(unit)}`;
+}
+
+function renderCatalog() {
+  const container = document.getElementById("catalogContainer") || document.getElementById("catalog") || document.querySelector(".catalog-container");
   if (!container) return;
 
-  const searchInput = document.getElementById('search-input');
-  const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+  const searchInput = document.getElementById("searchInput") || document.querySelector('input[type="text"], input[type="search"]');
+  const classSelect = document.getElementById("classFilter") || document.querySelector("select");
+
+  const query = (searchInput ? searchInput.value : "").toLowerCase().trim();
+  const selectedClass = classSelect ? classSelect.value : "all";
 
   const filtered = allItems.filter(item => {
-    const matchCat = activeCategory === 'all' || item.itemClass === activeCategory;
-    const matchSearch = !query ||
-      item.name.toLowerCase().includes(query) ||
-      item.group.toLowerCase().includes(query) ||
-      item.itemClass.toLowerCase().includes(query);
-    return matchCat && matchSearch;
+    const matchText = !query || item.name.toLowerCase().includes(query) || item.group.toLowerCase().includes(query);
+    const matchClass = selectedClass === "all" || item.itemClass === selectedClass;
+    return matchText && matchClass;
   });
 
   if (filtered.length === 0) {
-    container.innerHTML = '<div class="empty-state">Ничего не найдено по вашему запросу.</div>';
+    container.innerHTML = '<div class="status-box">Ничего не найдено по вашему запросу.</div>';
     return;
   }
 
-  const grouped = {};
+  const groupsMap = new Map();
   filtered.forEach(item => {
-    if (!grouped[item.group]) grouped[item.group] = [];
-    grouped[item.group].push(item);
+    if (!groupsMap.has(item.group)) groupsMap.set(item.group, []);
+    groupsMap.get(item.group).push(item);
   });
 
-  let html = '';
-  Object.keys(grouped).forEach(groupName => {
-    const items = grouped[groupName];
-    const safeGroup = groupName.replace(/'/g, "\\'");
+  let html = "";
+  groupsMap.forEach((items, groupName) => {
+    const safeGroup = escapeHtml(groupName);
     html += `
       <div class="group-section">
         <div class="group-header">
-          <h3 class="group-title">${escapeHtml(groupName)}</h3>
-          <button class="group-add-btn" onclick="addGroupToCart('${safeGroup}')">+ Вся группа (по 2 стака)</button>
+          <h2 class="group-title">${safeGroup} <span class="group-count">(${items.length})</span></h2>
+          <button class="btn-add-group" onclick="addGroupToCart('${safeGroup.replace(/'/g, "\\'")}')">+ Всю группу (по 2 стака)</button>
         </div>
         <div class="products-grid">
-          ${items.map(item => renderProductCard(item)).join('')}
-        </div>
-      </div>
     `;
+
+    items.forEach(item => {
+      const unit = getCardUnit(item.id);
+      const priceText = calcDisplayPrice(item, unit);
+      const inCart = cart.find(c => c.id === item.id);
+      const inCartNote = inCart ? `<div class="in-cart-badge">В корзине: ${formatQty(inCart.pieces)}</div>` : "";
+
+      html += `
+        <div class="p-card ${inCart ? "in-cart" : ""}">
+          <div class="p-top">
+            <span class="p-badge">${escapeHtml(item.itemClass)}</span>
+            <div class="p-name">${escapeHtml(item.name)}</div>
+            <div class="p-price">${priceText}</div>
+            ${inCartNote}
+          </div>
+          <div class="unit-switch">
+            <button type="button" class="unit-btn ${unit === "pcs" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'pcs', event)">шт.</button>
+            <button type="button" class="unit-btn ${unit === "stack" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'stack', event)">стак</button>
+            <button type="button" class="unit-btn ${unit === "double" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'double', event)">дабл</button>
+          </div>
+          <div class="p-actions">
+            <button type="button" class="btn-buy" onclick="addToCart('${item.id}')">+ В корзину (2 стака)</button>
+          </div>
+        </div>
+      `;
+    });
+
+    html += `</div></div>`;
   });
 
   container.innerHTML = html;
 }
 
-function renderProductCard(item) {
-  const selectedUnit = cardUnits[item.id] || 'stack';
-  const unitPrice = getPricePerUnit(item, selectedUnit);
-  const unitLabel = formatUnitLabel(selectedUnit);
-
-  return `
-    <div class="product-card">
-      <div class="product-top">
-        <div class="product-name">${escapeHtml(item.name)}</div>
-        ${item.itemClass ? `<span class="product-badge">${escapeHtml(item.itemClass)}</span>` : ''}
-      </div>
-      <div class="product-base-info">
-        База: ${item.baseQty} ${formatUnitLabel(item.baseUnit)} = ${formatPrice(item.price)} алм. за ${formatUnitLabel(item.priceUnit)}
-      </div>
-      <div class="unit-switcher">
-        <button class="unit-btn ${selectedUnit === 'pcs' ? 'active' : ''}" onclick="setCardUnit('${item.id}', 'pcs')">шт.</button>
-        <button class="unit-btn ${selectedUnit === 'stack' ? 'active' : ''}" onclick="setCardUnit('${item.id}', 'stack')">стак</button>
-        <button class="unit-btn ${selectedUnit === 'double' ? 'active' : ''}" onclick="setCardUnit('${item.id}', 'double')">дабл</button>
-      </div>
-      <div class="product-footer">
-        <div class="product-price">${formatPrice(unitPrice)} <span>алм. / ${unitLabel}</span></div>
-        <button class="add-btn" onclick="addToCart('${item.id}')">В корзину</button>
-      </div>
-    </div>
-  `;
-}
-
-function addToCart(itemId, forcedUnit = null, forcedQty = null) {
-  const item = allItems.find(i => i.id === itemId);
+function addToCart(itemId, customPieces) {
+  const item = allItems.find(x => x.id === itemId);
   if (!item) return;
 
-  const unit = forcedUnit || cardUnits[itemId] || 'stack';
-  const qty = forcedQty !== null ? forcedQty : (unit === 'stack' ? 2 : 1);
-
-  const existing = cart.find(c => c.itemId === itemId && c.unit === unit);
+  const addPieces = typeof customPieces === "number" ? customPieces : 128;
+  const existing = cart.find(c => c.id === itemId);
   if (existing) {
-    existing.qty += qty;
+    existing.pieces += addPieces;
   } else {
     cart.push({
-      itemId: item.id,
+      id: item.id,
       name: item.name,
-      unit,
-      qty
+      pieces: addPieces,
+      pricePerPiece: item.pricePerPiece,
+      hasPrice: item.hasPrice
     });
   }
-
+  saveCart();
   updateCartBadge();
-  showToast(`Добавлено: ${item.name} (${qty} ${formatUnitLabel(unit)})`);
+  renderCatalog();
+  renderCart();
 }
 
 function addGroupToCart(groupName) {
-  const groupItems = allItems.filter(i => i.group === groupName);
-  if (groupItems.length === 0) return;
-
-  groupItems.forEach(item => {
-    const existing = cart.find(c => c.itemId === item.id && c.unit === 'stack');
+  const items = allItems.filter(x => x.group === groupName);
+  items.forEach(item => {
+    const existing = cart.find(c => c.id === item.id);
     if (existing) {
-      existing.qty += 2;
+      existing.pieces += 128;
     } else {
       cart.push({
-        itemId: item.id,
+        id: item.id,
         name: item.name,
-        unit: 'stack',
-        qty: 2
+        pieces: 128,
+        pricePerPiece: item.pricePerPiece,
+        hasPrice: item.hasPrice
       });
     }
   });
-
+  saveCart();
   updateCartBadge();
-  showToast(`Группа «${groupName}» добавлена (${groupItems.length} поз. по 2 стака)`);
-}
-
-function updateCartBadge() {
-  const countEl = document.getElementById('cart-count');
-  if (countEl) {
-    countEl.textContent = cart.length;
-  }
-}
-
-function changeCartQty(index, delta) {
-  if (!cart[index]) return;
-  cart[index].qty += delta;
-  if (cart[index].qty <= 0) {
-    cart.splice(index, 1);
-  }
-  updateCartBadge();
+  renderCatalog();
   renderCart();
 }
 
-function setCartQtyDirect(index, val) {
-  if (!cart[index]) return;
-  const parsed = parseInt(val, 10);
-  if (isNaN(parsed) || parsed <= 0) {
-    cart.splice(index, 1);
-  } else {
-    cart[index].qty = parsed;
+function changeCartPieces(itemId, deltaPieces) {
+  const idx = cart.findIndex(c => c.id === itemId);
+  if (idx === -1) return;
+  cart[idx].pieces += deltaPieces;
+  if (cart[idx].pieces <= 0) {
+    cart.splice(idx, 1);
   }
+  saveCart();
   updateCartBadge();
+  renderCatalog();
   renderCart();
 }
 
-function changeCartUnit(index, newUnit) {
-  if (!cart[index]) return;
-  cart[index].unit = newUnit;
-  renderCart();
-}
-
-function removeFromCart(index) {
-  cart.splice(index, 1);
+function removeFromCart(itemId) {
+  cart = cart.filter(c => c.id !== itemId);
+  saveCart();
   updateCartBadge();
+  renderCatalog();
   renderCart();
 }
 
 function clearCart() {
   cart = [];
-  appliedPromo = null;
-  const promoInput = document.getElementById('promo-input');
-  if (promoInput) promoInput.value = '';
+  activePromo = null;
+  saveCart();
   updateCartBadge();
+  renderCatalog();
   renderCart();
-  showToast('Корзина очищена');
 }
 
-function applyPromoCode() {
-  const input = document.getElementById('promo-input');
+function saveCart() {
+  localStorage.setItem("rome_cart_v3", JSON.stringify(cart));
+}
+
+function updateCartBadge() {
+  const badge = document.getElementById("cartCount") || document.getElementById("cartBadge");
+  if (badge) badge.textContent = cart.length;
+  const tabBtn = document.getElementById("tabCartBtn");
+  if (tabBtn) tabBtn.textContent = `Корзина (${cart.length})`;
+}
+
+function applyPromo() {
+  const input = document.getElementById("promoInput");
   if (!input) return;
   const code = input.value.trim().toUpperCase();
-  if (!code) {
-    appliedPromo = null;
-    renderCart();
-    return;
-  }
-  if (PROMO_CODES[code]) {
-    appliedPromo = { code, ...PROMO_CODES[code] };
-    showToast(`Промокод ${code} применён: ${appliedPromo.label}`);
+  if (PROMOCODES[code]) {
+    activePromo = { code: code, discount: PROMOCODES[code] };
   } else {
-    appliedPromo = null;
-    showToast('Неверный промокод', true);
+    activePromo = null;
+    alert("Промокод не найден");
   }
   renderCart();
 }
 
 function renderCart() {
-  const listEl = document.getElementById('cart-items');
-  const summaryEl = document.getElementById('cart-summary');
-  if (!listEl || !summaryEl) return;
+  const listEl = document.getElementById("cartItems") || document.getElementById("cartList");
+  const totalEl = document.getElementById("cartTotal");
+  const orderTextEl = document.getElementById("orderSummaryText");
+  if (!listEl) return;
 
   if (cart.length === 0) {
-    listEl.innerHTML = '<div class="empty-state">Корзина пока пуста. Выберите товары в каталоге.</div>';
-    summaryEl.innerHTML = '';
+    listEl.innerHTML = '<div class="status-box">Корзина пуста. Добавьте ресурсы из ассортимента.</div>';
+    if (totalEl) totalEl.textContent = "0 ар";
+    if (orderTextEl) orderTextEl.value = "";
     return;
   }
 
   let subtotal = 0;
+  let hasUnpriced = false;
 
-  listEl.innerHTML = cart.map((entry, idx) => {
-    const item = allItems.find(i => i.id === entry.itemId);
-    const unitPrice = item ? getPricePerUnit(item, entry.unit) : 0;
-    const rowTotal = Math.round(unitPrice * entry.qty * 100) / 100;
-    subtotal += rowTotal;
+  listEl.innerHTML = cart.map(c => {
+    const cost = c.hasPrice ? (c.pricePerPiece * c.pieces) : 0;
+    if (!c.hasPrice) hasUnpriced = true;
+    subtotal += cost;
+    const costLabel = c.hasPrice ? `${Math.round(cost * 100) / 100} ар` : "цена по запросу";
 
     return `
       <div class="cart-row">
-        <div class="cart-row-info">
-          <div class="cart-row-name">${escapeHtml(entry.name)}</div>
-          <div class="cart-row-sub">${formatPrice(unitPrice)} алм. / ${formatUnitLabel(entry.unit)}</div>
+        <div class="cart-info">
+          <div class="cart-name">${escapeHtml(c.name)}</div>
+          <div class="cart-sub">${formatQty(c.pieces)} (${c.pieces} шт.) — <b>${costLabel}</b></div>
         </div>
-        <div class="cart-row-controls">
-          <select class="cart-unit-select" onchange="changeCartUnit(${idx}, this.value)">
-            <option value="pcs" ${entry.unit === 'pcs' ? 'selected' : ''}>шт.</option>
-            <option value="stack" ${entry.unit === 'stack' ? 'selected' : ''}>стак</option>
-            <option value="double" ${entry.unit === 'double' ? 'selected' : ''}>дабл</option>
-          </select>
-          <button class="qty-btn" onclick="changeCartQty(${idx}, -1)">−</button>
-          <input class="qty-input" type="number" min="1" value="${entry.qty}" onchange="setCartQtyDirect(${idx}, this.value)">
-          <button class="qty-btn" onclick="changeCartQty(${idx}, 1)">+</button>
-          <div class="cart-row-total">${formatPrice(rowTotal)} алм.</div>
-          <button class="remove-btn" onclick="removeFromCart(${idx})" title="Удалить">✕</button>
+        <div class="cart-controls">
+          <button type="button" onclick="changeCartPieces('${c.id}', -64)">-1 стак</button>
+          <button type="button" onclick="changeCartPieces('${c.id}', 64)">+1 стак</button>
+          <button type="button" onclick="changeCartPieces('${c.id}', 3456)">+1 дабл</button>
+          <button type="button" class="btn-del" onclick="removeFromCart('${c.id}')">✕</button>
         </div>
       </div>
     `;
-  }).join('');
+  }).join("");
 
-  subtotal = Math.round(subtotal * 100) / 100;
-  const discountAmount = appliedPromo ? Math.round(subtotal * appliedPromo.discount * 100) / 100 : 0;
-  const finalTotal = Math.max(0, Math.round((subtotal - discountAmount) * 100) / 100);
+  let finalTotal = subtotal;
+  let promoNote = "";
+  if (activePromo) {
+    finalTotal = subtotal * (1 - activePromo.discount / 100);
+    promoNote = ` (скидка ${activePromo.discount}% по коду ${activePromo.code})`;
+  }
+  finalTotal = Math.round(finalTotal * 100) / 100;
 
-  summaryEl.innerHTML = `
-    <div class="summary-line"><span>Подытог:</span><span>${formatPrice(subtotal)} алм.</span></div>
-    ${appliedPromo ? `<div class="summary-line discount"><span>Скидка (${appliedPromo.code}):</span><span>−${formatPrice(discountAmount)} алм.</span></div>` : ''}
-    <div class="summary-line total"><span>Итого к оплате:</span><span>${formatPrice(finalTotal)} алм.</span></div>
-    <div class="cart-actions">
-      <button class="primary-btn" onclick="copyOrderText()">Скопировать заказ</button>
-      <button class="secondary-btn" onclick="clearCart()">Очистить</button>
-    </div>
-  `;
+  if (totalEl) {
+    totalEl.textContent = `${finalTotal} ар${promoNote}${hasUnpriced ? " + товары без цены" : ""}`;
+  }
+
+  if (orderTextEl) {
+    const lines = ["Заказ в магазине «Римская Мечта»:"];
+    cart.forEach((c, idx) => {
+      const cost = c.hasPrice ? `${Math.round(c.pricePerPiece * c.pieces * 100) / 100} ар` : "без цены";
+      lines.push(`${idx + 1}. ${c.name} — ${formatQty(c.pieces)} (${cost})`);
+    });
+    lines.push(`Итого: ${finalTotal} ар${promoNote}`);
+    orderTextEl.value = lines.join("\n");
+  }
 }
 
 function copyOrderText() {
-  if (cart.length === 0) return;
-  const nickInput = document.getElementById('player-nick');
-  const coordsInput = document.getElementById('delivery-coords');
-  const nick = nickInput ? nickInput.value.trim() : '';
-  const coords = coordsInput ? coordsInput.value.trim() : '';
-
-  let subtotal = 0;
-  const lines = ['Заказ «Римская Мечта»:'];
-  if (nick) lines.push(`Игрок: ${nick}`);
-  if (coords) lines.push(`Координаты / ПВЗ: ${coords}`);
-  lines.push('');
-
-  cart.forEach((entry, i) => {
-    const item = allItems.find(it => it.id === entry.itemId);
-    const unitPrice = item ? getPricePerUnit(item, entry.unit) : 0;
-    const rowTotal = Math.round(unitPrice * entry.qty * 100) / 100;
-    subtotal += rowTotal;
-    lines.push(`${i + 1}. ${entry.name} — ${entry.qty} ${formatUnitLabel(entry.unit)} (${formatPrice(rowTotal)} алм.)`);
-  });
-
-  subtotal = Math.round(subtotal * 100) / 100;
-  const discountAmount = appliedPromo ? Math.round(subtotal * appliedPromo.discount * 100) / 100 : 0;
-  const finalTotal = Math.max(0, Math.round((subtotal - discountAmount) * 100) / 100);
-
-  lines.push('');
-  if (appliedPromo) {
-    lines.push(`Промокод: ${appliedPromo.code} (−${formatPrice(discountAmount)} алм.)`);
-  }
-  lines.push(`Итого: ${formatPrice(finalTotal)} алм.`);
-
-  const text = lines.join('\n');
-  navigator.clipboard.writeText(text).then(() => {
-    showToast('Текст заказа скопирован в буфер обмена!');
-  }).catch(() => {
-    prompt('Скопируйте текст заказа вручную:', text);
+  const orderTextEl = document.getElementById("orderSummaryText");
+  if (!orderTextEl || !orderTextEl.value) return;
+  navigator.clipboard.writeText(orderTextEl.value).then(() => {
+    alert("Текст заказа скопирован!");
   });
 }
 
-async function submitSuggestion(event) {
-  if (event) event.preventDefault();
-  const itemInput = document.getElementById('suggest-item');
-  const authorInput = document.getElementById('suggest-author');
-  const noteInput = document.getElementById('suggest-note');
+function switchTab(tabName) {
+  const sections = ["catalogSection", "cartSection", "suggestSection"];
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = (id === tabName + "Section") ? "block" : "none";
+  });
+  if (tabName === "cart") renderCart();
+}
 
-  const itemName = itemInput ? itemInput.value.trim() : '';
-  const author = authorInput ? authorInput.value.trim() : 'Аноним';
-  const note = noteInput ? noteInput.value.trim() : '';
+async function sendSuggestion(evt) {
+  if (evt) evt.preventDefault();
+  const nickEl = document.getElementById("suggestNick");
+  const itemEl = document.getElementById("suggestItem");
+  const noteEl = document.getElementById("suggestNote");
+  const statusEl = document.getElementById("suggestStatus");
 
-  if (!itemName) {
-    showToast('Укажите название товара или идею', true);
+  const nick = nickEl ? nickEl.value.trim() : "";
+  const item = itemEl ? itemEl.value.trim() : "";
+  const note = noteEl ? noteEl.value.trim() : "";
+
+  if (!item) {
+    if (statusEl) statusEl.textContent = "Укажите название товара!";
     return;
   }
 
+  if (statusEl) statusEl.textContent = "Отправка...";
+
   try {
-    await fetch(SCRIPT_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'addSuggestion',
-        item: itemName,
-        author,
-        note
-      })
+    await fetch(SUGGESTIONS_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nick, item, note, date: new Date().toLocaleString("ru-RU") })
     });
-    if (itemInput) itemInput.value = '';
-    if (noteInput) noteInput.value = '';
-    showToast('Предложение отправлено в таблицу!');
-  } catch (err) {
-    showToast('Не удалось отправить предложение', true);
+    if (statusEl) statusEl.textContent = "Предложение отправлено!";
+    if (itemEl) itemEl.value = "";
+    if (noteEl) noteEl.value = "";
+  } catch (e) {
+    if (statusEl) statusEl.textContent = "Ошибка отправки: " + e.message;
   }
 }
 
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
-
-window.renderCatalog = renderProducts;
+window.renderCatalog = renderCatalog;
 window.loadCatalog = loadProducts;
+window.loadProducts = loadProducts;
+window.setCardUnit = setCardUnit;
+window.addToCart = addToCart;
+window.addGroupToCart = addGroupToCart;
+window.changeCartPieces = changeCartPieces;
+window.removeFromCart = removeFromCart;
+window.clearCart = clearCart;
+window.applyPromo = applyPromo;
+window.copyOrderText = copyOrderText;
+window.switchTab = switchTab;
+window.sendSuggestion = sendSuggestion;
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener("DOMContentLoaded", () => {
   loadProducts();
+  renderCart();
 });
 </script>
 </body>
