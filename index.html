@@ -21,7 +21,7 @@
   --ok: #4cc38a;
   --err: #e56b6f;
   --r: 14px;
-  --t: 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  --t: 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-theme="dark"] {
@@ -230,7 +230,7 @@ header {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 14px;
 }
 
@@ -251,6 +251,9 @@ header {
   border-color: var(--acc);
   background: var(--card-hover);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
+.p-card.in-cart {
+  border-color: var(--ok);
 }
 
 .p-top {
@@ -281,6 +284,11 @@ header {
 .p-price.no-price {
   color: var(--mut);
   font-weight: 500;
+}
+.in-cart-badge {
+  font-size: 0.78rem;
+  color: var(--ok);
+  font-weight: 600;
 }
 
 .unit-switch {
@@ -314,31 +322,6 @@ header {
   align-items: center;
   gap: 8px;
 }
-.qty-box {
-  display: flex;
-  align-items: center;
-  background: var(--bg);
-  border: 1px solid var(--brd);
-  border-radius: 9px;
-  overflow: hidden;
-}
-.qty-btn {
-  background: transparent;
-  color: var(--txt);
-  border: none;
-  width: 28px;
-  height: 34px;
-  font-size: 1rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.qty-btn:hover { background: var(--acc-soft); }
-.qty-val {
-  min-width: 28px;
-  text-align: center;
-  font-size: 0.9rem;
-  font-weight: 700;
-}
 
 .add-btn {
   flex: 1;
@@ -346,12 +329,12 @@ header {
   color: #fff;
   border: none;
   height: 36px;
-  padding: 0 10px;
+  padding: 0 12px;
   border-radius: 9px;
   font-size: 0.86rem;
   font-weight: 700;
   cursor: pointer;
-  transition: background var(--t), transform 0.15s;
+  transition: background var(--t), transform 0.2s;
 }
 .add-btn:hover { background: var(--acc-hover); }
 .add-btn:active { transform: scale(0.97); }
@@ -385,13 +368,33 @@ header {
 }
 .cart-item-info { flex: 1; min-width: 180px; }
 .cart-item-title { font-weight: 700; font-size: 0.98rem; }
-.cart-item-sub { font-size: 0.83rem; color: var(--mut); }
+.cart-item-sub { font-size: 0.83rem; color: var(--mut); margin-top: 2px; }
+.cart-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mini-btn {
+  background: var(--bg2);
+  color: var(--txt);
+  border: 1px solid var(--brd);
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--t);
+}
+.mini-btn:hover { border-color: var(--acc); background: var(--card-hover); }
+.mini-btn.del { color: var(--err); border-color: rgba(229, 107, 111, 0.45); }
+.mini-btn.del:hover { background: rgba(229, 107, 111, 0.16); }
 
 .promo-row {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
+  margin-bottom: 8px;
 }
 .cart-summary {
   background: var(--card);
@@ -409,38 +412,13 @@ header {
   font-size: 0.95rem;
 }
 .sum-total {
-  font-size: 1.18rem;
+  font-size: 1.15rem;
   font-weight: 800;
   color: var(--gold);
   border-top: 1px solid var(--brd);
   padding-top: 10px;
   margin-top: 4px;
 }
-
-.primary-btn {
-  background: var(--gold);
-  color: #16131f;
-  border: none;
-  padding: 12px 20px;
-  border-radius: 10px;
-  font-size: 0.95rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition: background var(--t);
-}
-.primary-btn:hover { background: var(--gold-hover); }
-
-.danger-btn {
-  background: transparent;
-  color: var(--err);
-  border: 1px solid var(--err);
-  padding: 10px 16px;
-  border-radius: 10px;
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-.danger-btn:hover { background: rgba(229, 107, 111, 0.14); }
 
 .form-group {
   display: flex;
@@ -467,6 +445,31 @@ header {
 }
 .textarea-box:focus { border-color: var(--acc); }
 
+.primary-btn {
+  background: var(--gold);
+  color: #16131f;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background var(--t);
+}
+.primary-btn:hover { background: var(--gold-hover); }
+
+.danger-btn {
+  background: transparent;
+  color: var(--err);
+  border: 1px solid var(--err);
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.danger-btn:hover { background: rgba(229, 107, 111, 0.14); }
+
 .toast {
   position: fixed;
   bottom: 22px;
@@ -482,7 +485,7 @@ header {
   opacity: 0;
   pointer-events: none;
   transform: translateY(12px);
-  transition: all 0.3s ease;
+  transition: all 0.35s ease;
   z-index: 999;
 }
 .toast.show { opacity: 1; transform: translateY(0); }
@@ -496,7 +499,7 @@ header {
   border: 1px solid var(--brd);
   border-radius: 11px;
   padding: 8px;
-  min-width: 190px;
+  min-width: 195px;
   box-shadow: 0 10px 26px rgba(0,0,0,0.35);
   display: none;
   flex-direction: column;
@@ -533,17 +536,17 @@ header {
     </div>
 
     <div class="nav-bar">
-      <button class="tab-btn active" id="tab-catalog" onclick="switchTab('catalog')">Ассортимент</button>
-      <button class="tab-btn" id="tab-cart" onclick="switchTab('cart')">Корзина (<span id="cart-count">0</span>)</button>
-      <button class="tab-btn" id="tab-suggest" onclick="switchTab('suggest')">Предложения</button>
-      <button class="tab-btn" onclick="loadCatalog(true)">Обновить</button>
+      <button type="button" class="tab-btn active" id="tab-catalog" onclick="switchTab('catalog')">Ассортимент</button>
+      <button type="button" class="tab-btn" id="tab-cart" onclick="switchTab('cart')">Корзина (<span id="cart-count">0</span>)</button>
+      <button type="button" class="tab-btn" id="tab-suggest" onclick="switchTab('suggest')">Предложения</button>
+      <button type="button" class="tab-btn" onclick="loadCatalog(true)">Обновить</button>
 
       <div class="menu-wrap">
-        <button class="icon-btn" onclick="toggleThemeMenu()" title="Смена темы">⋮</button>
+        <button type="button" class="icon-btn" onclick="toggleThemeMenu(event)" title="Смена темы">⋮</button>
         <div class="dropdown" id="theme-menu">
-          <button class="drop-item" onclick="setTheme('purple')">Мягко-фиолетовая</button>
-          <button class="drop-item" onclick="setTheme('dark')">Тёмная</button>
-          <button class="drop-item" onclick="setTheme('light')">Светлая</button>
+          <button type="button" class="drop-item" onclick="setTheme('purple')">Мягко-фиолетовая</button>
+          <button type="button" class="drop-item" onclick="setTheme('dark')">Тёмная</button>
+          <button type="button" class="drop-item" onclick="setTheme('light')">Светлая</button>
         </div>
       </div>
     </div>
@@ -553,7 +556,7 @@ header {
     <div class="controls">
       <input type="text" id="search-input" class="search-box" placeholder="Поиск товара (например: бетон, дуб, шерсть)..." oninput="renderCatalog()">
       <select id="class-filter" class="select-box" onchange="renderCatalog()">
-        <option value="">Все классы</option>
+        <option value="all">Все классы</option>
       </select>
     </div>
 
@@ -567,7 +570,7 @@ header {
 
     <div class="promo-row">
       <input type="text" id="promo-input" class="search-box" placeholder="Введите промокод (например: ROME10)" style="max-width: 280px;">
-      <button class="tab-btn" onclick="applyPromo()">Применить</button>
+      <button type="button" class="tab-btn" onclick="applyPromo()">Применить</button>
     </div>
     <div id="promo-msg" style="font-size: 0.85rem; margin-bottom: 12px; color: var(--mut);"></div>
 
@@ -579,8 +582,8 @@ header {
     </div>
 
     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-      <button class="primary-btn" onclick="copyOrder()">Скопировать заказ</button>
-      <button class="danger-btn" onclick="clearCart()">Очистить корзину</button>
+      <button type="button" class="primary-btn" onclick="copyOrder()">Скопировать заказ</button>
+      <button type="button" class="danger-btn" onclick="clearCart()">Очистить корзину</button>
     </div>
   </section>
 
@@ -597,7 +600,7 @@ header {
       <textarea id="sug-item" class="textarea-box" placeholder="Например: Добавить незеритовые слитки по 4 стака или снизить цену на бетон"></textarea>
     </div>
 
-    <button class="primary-btn" id="sug-submit-btn" onclick="sendSuggestion()">Отправить предложение</button>
+    <button type="button" class="primary-btn" id="sug-submit-btn" onclick="sendSuggestion()">Отправить предложение</button>
     <div id="sug-status" style="margin-top: 12px; font-size: 0.9rem;"></div>
   </section>
 </div>
@@ -617,6 +620,36 @@ let allItems = [];
 let cart = JSON.parse(localStorage.getItem("rome_cart_v3") || "[]");
 let activePromo = null;
 let selectedUnits = {};
+let cardQtys = {};
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function toggleThemeMenu(evt) {
+  if (evt) evt.stopPropagation();
+  const menu = document.getElementById("theme-menu");
+  if (menu) menu.classList.toggle("open");
+}
+
+function setTheme(themeName) {
+  document.documentElement.setAttribute("data-theme", themeName);
+  localStorage.setItem("rome_theme", themeName);
+  const menu = document.getElementById("theme-menu");
+  if (menu) menu.classList.remove("open");
+}
+
+document.addEventListener("click", (e) => {
+  const menu = document.getElementById("theme-menu");
+  if (menu && menu.classList.contains("open") && !e.target.closest(".menu-wrap")) {
+    menu.classList.remove("open");
+  }
+});
 
 function parseCSV(text) {
   const rows = [];
@@ -701,10 +734,22 @@ function formatQty(pieces) {
   return parts.join(" ");
 }
 
-async function loadProducts() {
-  const container = document.getElementById("catalogContainer") || document.getElementById("catalog") || document.querySelector(".catalog-container");
-  if (container) {
-    container.innerHTML = '<div class="status-box">Загрузка ассортимента...</div>';
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+async function loadCatalog(notify) {
+  const statusEl = document.getElementById("catalog-status");
+  const container = document.getElementById("catalog-container");
+
+  if (statusEl) {
+    statusEl.style.display = "block";
+    statusEl.className = "status-banner";
+    statusEl.textContent = "Загрузка ассортимента...";
   }
 
   try {
@@ -739,88 +784,100 @@ async function loadProducts() {
       const priceUnitPieces = unitToPieces(priceUnit);
       const pricePerPiece = hasPrice ? (priceVal / priceUnitPieces) : 0;
 
+      const id = "item_" + (idCounter++);
+      if (!selectedUnits[id]) selectedUnits[id] = "stack";
+      if (!cardQtys[id]) cardQtys[id] = 2;
+
       parsed.push({
-        id: "item_" + (idCounter++),
+        id,
         name: rawName,
         group: currentGroup,
-        qtyVal: qtyVal,
-        qtyUnit: qtyUnit,
-        priceVal: priceVal,
-        priceUnit: priceUnit,
-        hasPrice: hasPrice,
-        pricePerPiece: pricePerPiece,
-        itemClass: itemClass
+        qtyVal,
+        qtyUnit,
+        priceVal,
+        priceUnit,
+        hasPrice,
+        pricePerPiece,
+        itemClass
       });
     }
 
     allItems = parsed;
+    if (statusEl) statusEl.style.display = "none";
     populateClassFilter();
     renderCatalog();
     updateCartBadge();
+    if (notify) showToast("Ассортимент обновлён (" + allItems.length + ")");
   } catch (err) {
     console.error("Ошибка загрузки CSV:", err);
-    if (container) {
-      container.innerHTML = `<div class="status-box error">Не удалось загрузить таблицу (${err.message}). Проверьте интернет или публикацию таблицы.</div>`;
+    if (statusEl) {
+      statusEl.style.display = "block";
+      statusEl.className = "status-banner err";
+      statusEl.textContent = "Ошибка загрузки таблицы: " + err.message;
     }
+    if (container) container.innerHTML = "";
   }
 }
 
 function populateClassFilter() {
-  const select = document.getElementById("classFilter") || document.querySelector("select");
+  const select = document.getElementById("class-filter");
   if (!select) return;
   const current = select.value;
   const classes = Array.from(new Set(allItems.map(x => x.itemClass).filter(c => c && c !== "Без класса")));
-  select.innerHTML = '<option value="all">Все классы</option>' +
+  select.innerHTML = '<option value="">Все классы</option>' +
     classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
   if (classes.includes(current)) select.value = current;
 }
 
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function getCardUnit(itemId) {
-  return selectedUnits[itemId] || "stack";
-}
-
-function setCardUnit(itemId, unit, evt) {
-  if (evt) evt.stopPropagation();
+function setCardUnit(itemId, unit) {
   selectedUnits[itemId] = unit;
+  cardQtys[itemId] = unit === "stack" ? 2 : 1;
+  renderCatalog();
+}
+
+function changeCardQty(itemId, delta) {
+  const cur = cardQtys[itemId] || 2;
+  const next = Math.max(1, cur + delta);
+  cardQtys[itemId] = next;
   renderCatalog();
 }
 
 function calcDisplayPrice(item, unit) {
-  if (!item.hasPrice) return "Цена не указана";
+  if (!item.hasPrice) return { text: "Цена не указана", noPrice: true };
   const pieces = unitToPieces(unit);
   const raw = item.pricePerPiece * pieces;
   const rounded = Math.round(raw * 100) / 100;
-  return `${rounded} ар / ${unitLabel(unit)}`;
+  return { text: `${rounded} ар / ${unitLabel(unit)}`, noPrice: false };
 }
 
 function renderCatalog() {
-  const container = document.getElementById("catalogContainer") || document.getElementById("catalog") || document.querySelector(".catalog-container");
+  const container = document.getElementById("catalog-container");
+  const statusEl = document.getElementById("catalog-status");
   if (!container) return;
 
-  const searchInput = document.getElementById("searchInput") || document.querySelector('input[type="text"], input[type="search"]');
-  const classSelect = document.getElementById("classFilter") || document.querySelector("select");
+  const searchInput = document.getElementById("search-input");
+  const classSelect = document.getElementById("class-filter");
 
   const query = (searchInput ? searchInput.value : "").toLowerCase().trim();
-  const selectedClass = classSelect ? classSelect.value : "all";
+  const selectedClass = classSelect ? classSelect.value : "";
 
   const filtered = allItems.filter(item => {
     const matchText = !query || item.name.toLowerCase().includes(query) || item.group.toLowerCase().includes(query);
-    const matchClass = selectedClass === "all" || item.itemClass === selectedClass;
+    const matchClass = !selectedClass || item.itemClass === selectedClass;
     return matchText && matchClass;
   });
 
   if (filtered.length === 0) {
-    container.innerHTML = '<div class="status-box">Ничего не найдено по вашему запросу.</div>';
+    container.innerHTML = "";
+    if (statusEl) {
+      statusEl.style.display = "block";
+      statusEl.className = "status-banner";
+      statusEl.textContent = "Ничего не найдено по вашему запросу.";
+    }
     return;
   }
+
+  if (statusEl) statusEl.style.display = "none";
 
   const groupsMap = new Map();
   filtered.forEach(item => {
@@ -831,36 +888,45 @@ function renderCatalog() {
   let html = "";
   groupsMap.forEach((items, groupName) => {
     const safeGroup = escapeHtml(groupName);
+    const jsGroup = groupName.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
     html += `
       <div class="group-section">
         <div class="group-header">
-          <h2 class="group-title">${safeGroup} <span class="group-count">(${items.length})</span></h2>
-          <button class="btn-add-group" onclick="addGroupToCart('${safeGroup.replace(/'/g, "\\'")}')">+ Всю группу (по 2 стака)</button>
+          <div>
+            <span class="group-title">${safeGroup}</span>
+            <span class="group-count">(${items.length})</span>
+          </div>
+          <button type="button" class="group-add-btn" onclick="addGroupToCart('${jsGroup}')">+ Всю группу (по 2 стака)</button>
         </div>
-        <div class="products-grid">
+        <div class="grid">
     `;
 
     items.forEach(item => {
-      const unit = getCardUnit(item.id);
-      const priceText = calcDisplayPrice(item, unit);
+      const unit = selectedUnits[item.id] || "stack";
+      const qty = cardQtys[item.id] || 2;
+      const priceObj = calcDisplayPrice(item, unit);
       const inCart = cart.find(c => c.id === item.id);
-      const inCartNote = inCart ? `<div class="in-cart-badge">В корзине: ${formatQty(inCart.pieces)}</div>` : "";
+      const inCartText = inCart ? ` · В корзине: ${formatQty(inCart.pieces)}` : "";
 
       html += `
-        <div class="p-card ${inCart ? "in-cart" : ""}">
+        <div class="p-card">
           <div class="p-top">
-            <span class="p-badge">${escapeHtml(item.itemClass)}</span>
+            ${item.itemClass !== "Без класса" ? `<span class="p-class">${escapeHtml(item.itemClass)}</span>` : ""}
             <div class="p-name">${escapeHtml(item.name)}</div>
-            <div class="p-price">${priceText}</div>
-            ${inCartNote}
+            <div class="p-price ${priceObj.noPrice ? "no-price" : ""}">${priceObj.text}${inCartText}</div>
           </div>
           <div class="unit-switch">
-            <button type="button" class="unit-btn ${unit === "pcs" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'pcs', event)">шт.</button>
-            <button type="button" class="unit-btn ${unit === "stack" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'stack', event)">стак</button>
-            <button type="button" class="unit-btn ${unit === "double" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'double', event)">дабл</button>
+            <button type="button" class="unit-btn ${unit === "pcs" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'pcs')">шт.</button>
+            <button type="button" class="unit-btn ${unit === "stack" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'stack')">стак</button>
+            <button type="button" class="unit-btn ${unit === "double" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'double')">дабл</button>
           </div>
           <div class="p-actions">
-            <button type="button" class="btn-buy" onclick="addToCart('${item.id}')">+ В корзину (2 стака)</button>
+            <div class="qty-box">
+              <button type="button" class="qty-btn" onclick="changeCardQty('${item.id}', -1)">−</button>
+              <span class="qty-val">${qty}</span>
+              <button type="button" class="qty-btn" onclick="changeCardQty('${item.id}', 1)">+</button>
+            </div>
+            <button type="button" class="add-btn ${inCart ? "added" : ""}" onclick="addFromCard('${item.id}')">В корзину</button>
           </div>
         </div>
       `;
@@ -872,12 +938,18 @@ function renderCatalog() {
   container.innerHTML = html;
 }
 
-function addToCart(itemId, customPieces) {
+function addFromCard(itemId) {
   const item = allItems.find(x => x.id === itemId);
   if (!item) return;
+  const unit = selectedUnits[itemId] || "stack";
+  const qty = cardQtys[itemId] || 2;
+  const addPieces = qty * unitToPieces(unit);
+  addPiecesToCart(item, addPieces);
+  showToast(`Добавлено: ${item.name} (${formatQty(addPieces)})`);
+}
 
-  const addPieces = typeof customPieces === "number" ? customPieces : 128;
-  const existing = cart.find(c => c.id === itemId);
+function addPiecesToCart(item, addPieces) {
+  const existing = cart.find(c => c.id === item.id);
   if (existing) {
     existing.pieces += addPieces;
   } else {
@@ -915,6 +987,7 @@ function addGroupToCart(groupName) {
   updateCartBadge();
   renderCatalog();
   renderCart();
+  showToast(`Группа «${groupName}» добавлена по 2 стака`);
 }
 
 function changeCartPieces(itemId, deltaPieces) {
@@ -941,10 +1014,13 @@ function removeFromCart(itemId) {
 function clearCart() {
   cart = [];
   activePromo = null;
+  const promoMsg = document.getElementById("promo-msg");
+  if (promoMsg) promoMsg.textContent = "";
   saveCart();
   updateCartBadge();
   renderCatalog();
   renderCart();
+  showToast("Корзина очищена");
 }
 
 function saveCart() {
@@ -952,35 +1028,39 @@ function saveCart() {
 }
 
 function updateCartBadge() {
-  const badge = document.getElementById("cartCount") || document.getElementById("cartBadge");
+  const badge = document.getElementById("cart-count");
   if (badge) badge.textContent = cart.length;
-  const tabBtn = document.getElementById("tabCartBtn");
-  if (tabBtn) tabBtn.textContent = `Корзина (${cart.length})`;
 }
 
 function applyPromo() {
-  const input = document.getElementById("promoInput");
+  const input = document.getElementById("promo-input");
+  const msgEl = document.getElementById("promo-msg");
   if (!input) return;
   const code = input.value.trim().toUpperCase();
   if (PROMOCODES[code]) {
-    activePromo = { code: code, discount: PROMOCODES[code] };
+    activePromo = { code, discount: PROMOCODES[code] };
+    if (msgEl) {
+      msgEl.style.color = "var(--ok)";
+      msgEl.textContent = `Промокод ${code} применён: скидка ${PROMOCODES[code]}%`;
+    }
   } else {
     activePromo = null;
-    alert("Промокод не найден");
+    if (msgEl) {
+      msgEl.style.color = "var(--err)";
+      msgEl.textContent = "Промокод не найден";
+    }
   }
   renderCart();
 }
 
 function renderCart() {
-  const listEl = document.getElementById("cartItems") || document.getElementById("cartList");
-  const totalEl = document.getElementById("cartTotal");
-  const orderTextEl = document.getElementById("orderSummaryText");
-  if (!listEl) return;
+  const listEl = document.getElementById("cart-items");
+  const sumEl = document.getElementById("cart-summary");
+  if (!listEl || !sumEl) return;
 
   if (cart.length === 0) {
-    listEl.innerHTML = '<div class="status-box">Корзина пуста. Добавьте ресурсы из ассортимента.</div>';
-    if (totalEl) totalEl.textContent = "0 ар";
-    if (orderTextEl) orderTextEl.value = "";
+    listEl.innerHTML = '<div class="status-banner">Корзина пуста. Добавьте ресурсы из ассортимента.</div>';
+    sumEl.innerHTML = '<div class="sum-line sum-total"><span>Итого:</span><span>0 ар</span></div>';
     return;
   }
 
@@ -994,112 +1074,142 @@ function renderCart() {
     const costLabel = c.hasPrice ? `${Math.round(cost * 100) / 100} ар` : "цена по запросу";
 
     return `
-      <div class="cart-row">
-        <div class="cart-info">
-          <div class="cart-name">${escapeHtml(c.name)}</div>
-          <div class="cart-sub">${formatQty(c.pieces)} (${c.pieces} шт.) — <b>${costLabel}</b></div>
+      <div class="cart-item">
+        <div class="cart-item-info">
+          <div class="cart-item-title">${escapeHtml(c.name)}</div>
+          <div class="cart-item-sub">${formatQty(c.pieces)} (${c.pieces} шт.) — <b>${costLabel}</b></div>
         </div>
-        <div class="cart-controls">
-          <button type="button" onclick="changeCartPieces('${c.id}', -64)">-1 стак</button>
-          <button type="button" onclick="changeCartPieces('${c.id}', 64)">+1 стак</button>
-          <button type="button" onclick="changeCartPieces('${c.id}', 3456)">+1 дабл</button>
-          <button type="button" class="btn-del" onclick="removeFromCart('${c.id}')">✕</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="tab-btn" style="padding:5px 10px;" onclick="changeCartPieces('${c.id}', -64)">-1 стак</button>
+          <button type="button" class="tab-btn" style="padding:5px 10px;" onclick="changeCartPieces('${c.id}', 64)">+1 стак</button>
+          <button type="button" class="tab-btn" style="padding:5px 10px;" onclick="changeCartPieces('${c.id}', 3456)">+1 дабл</button>
+          <button type="button" class="danger-btn" style="padding:5px 10px;" onclick="removeFromCart('${c.id}')">✕</button>
         </div>
       </div>
     `;
   }).join("");
 
+  subtotal = Math.round(subtotal * 100) / 100;
+  let discountAmount = 0;
   let finalTotal = subtotal;
-  let promoNote = "";
+
   if (activePromo) {
-    finalTotal = subtotal * (1 - activePromo.discount / 100);
-    promoNote = ` (скидка ${activePromo.discount}% по коду ${activePromo.code})`;
-  }
-  finalTotal = Math.round(finalTotal * 100) / 100;
-
-  if (totalEl) {
-    totalEl.textContent = `${finalTotal} ар${promoNote}${hasUnpriced ? " + товары без цены" : ""}`;
+    discountAmount = Math.round(subtotal * (activePromo.discount / 100) * 100) / 100;
+    finalTotal = Math.round((subtotal - discountAmount) * 100) / 100;
   }
 
-  if (orderTextEl) {
-    const lines = ["Заказ в магазине «Римская Мечта»:"];
-    cart.forEach((c, idx) => {
-      const cost = c.hasPrice ? `${Math.round(c.pricePerPiece * c.pieces * 100) / 100} ар` : "без цены";
-      lines.push(`${idx + 1}. ${c.name} — ${formatQty(c.pieces)} (${cost})`);
-    });
-    lines.push(`Итого: ${finalTotal} ар${promoNote}`);
-    orderTextEl.value = lines.join("\n");
+  let sumHtml = `<div class="sum-line"><span>Подытог:</span><span>${subtotal} ар</span></div>`;
+  if (activePromo) {
+    sumHtml += `<div class="sum-line" style="color:var(--ok);"><span>Скидка (${activePromo.code} −${activePromo.discount}%):</span><span>−${discountAmount} ар</span></div>`;
   }
+  sumHtml += `<div class="sum-line sum-total"><span>Итого к оплате:</span><span>${finalTotal} ар${hasUnpriced ? " + без цены" : ""}</span></div>`;
+  sumEl.innerHTML = sumHtml;
 }
 
-function copyOrderText() {
-  const orderTextEl = document.getElementById("orderSummaryText");
-  if (!orderTextEl || !orderTextEl.value) return;
-  navigator.clipboard.writeText(orderTextEl.value).then(() => {
-    alert("Текст заказа скопирован!");
+function copyOrder() {
+  if (cart.length === 0) {
+    showToast("Корзина пуста");
+    return;
+  }
+  const nick = (document.getElementById("order-nick")?.value || "").trim();
+  let subtotal = 0;
+  const lines = ["Заказ в магазине «Римская Мечта»:"];
+  if (nick) lines.push(`Покупатель / комментарий: ${nick}`);
+
+  cart.forEach((c, idx) => {
+    const cost = c.hasPrice ? Math.round(c.pricePerPiece * c.pieces * 100) / 100 : 0;
+    if (c.hasPrice) subtotal += cost;
+    const costText = c.hasPrice ? `${cost} ар` : "цена по запросу";
+    lines.push(`${idx + 1}. ${c.name} — ${formatQty(c.pieces)} (${costText})`);
+  });
+
+  subtotal = Math.round(subtotal * 100) / 100;
+  let finalTotal = subtotal;
+  if (activePromo) {
+    finalTotal = Math.round(subtotal * (1 - activePromo.discount / 100) * 100) / 100;
+    lines.push(`Промокод: ${activePromo.code} (−${activePromo.discount}%)`);
+  }
+  lines.push(`Итого: ${finalTotal} ар`);
+
+  navigator.clipboard.writeText(lines.join("\n")).then(() => {
+    showToast("Текст заказа скопирован в буфер!");
+  }).catch(() => {
+    showToast("Не удалось скопировать заказ");
   });
 }
 
 function switchTab(tabName) {
-  const sections = ["catalogSection", "cartSection", "suggestSection"];
-  sections.forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.style.display = (id === tabName + "Section") ? "block" : "none";
-  });
+  const catalogView = document.getElementById("view-catalog");
+  const cartView = document.getElementById("view-cart");
+  const suggestView = document.getElementById("view-suggest");
+
+  if (catalogView) catalogView.style.display = tabName === "catalog" ? "block" : "none";
+  if (cartView) cartView.classList.toggle("active", tabName === "cart");
+  if (suggestView) suggestView.classList.toggle("active", tabName === "suggest");
+
+  document.getElementById("tab-catalog")?.classList.toggle("active", tabName === "catalog");
+  document.getElementById("tab-cart")?.classList.toggle("active", tabName === "cart");
+  document.getElementById("tab-suggest")?.classList.toggle("active", tabName === "suggest");
+
   if (tabName === "cart") renderCart();
 }
 
-async function sendSuggestion(evt) {
-  if (evt) evt.preventDefault();
-  const nickEl = document.getElementById("suggestNick");
-  const itemEl = document.getElementById("suggestItem");
-  const noteEl = document.getElementById("suggestNote");
-  const statusEl = document.getElementById("suggestStatus");
+async function sendSuggestion() {
+  const nickEl = document.getElementById("sug-nick");
+  const itemEl = document.getElementById("sug-item");
+  const statusEl = document.getElementById("sug-status");
+  const btn = document.getElementById("sug-submit-btn");
 
-  const nick = nickEl ? nickEl.value.trim() : "";
-  const item = itemEl ? itemEl.value.trim() : "";
-  const note = noteEl ? noteEl.value.trim() : "";
+  const nick = (nickEl?.value || "").trim();
+  const item = (itemEl?.value || "").trim();
 
   if (!item) {
-    if (statusEl) statusEl.textContent = "Укажите название товара!";
+    if (statusEl) {
+      statusEl.style.color = "var(--err)";
+      statusEl.textContent = "Введите текст предложения!";
+    }
     return;
   }
 
-  if (statusEl) statusEl.textContent = "Отправка...";
+  if (btn) btn.disabled = true;
+  if (statusEl) {
+    statusEl.style.color = "var(--mut)";
+    statusEl.textContent = "Отправка в таблицу...";
+  }
 
   try {
     await fetch(SUGGESTIONS_SCRIPT_URL, {
       method: "POST",
       mode: "no-cors",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nick, item, note, date: new Date().toLocaleString("ru-RU") })
+      body: JSON.stringify({
+        nick: nick || "Аноним",
+        item: item,
+        date: new Date().toLocaleString("ru-RU")
+      })
     });
-    if (statusEl) statusEl.textContent = "Предложение отправлено!";
+    if (statusEl) {
+      statusEl.style.color = "var(--ok)";
+      statusEl.textContent = "Предложение успешно отправлено!";
+    }
     if (itemEl) itemEl.value = "";
-    if (noteEl) noteEl.value = "";
-  } catch (e) {
-    if (statusEl) statusEl.textContent = "Ошибка отправки: " + e.message;
+    showToast("Предложение отправлено");
+  } catch (err) {
+    if (statusEl) {
+      statusEl.style.color = "var(--err)";
+      statusEl.textContent = "Ошибка отправки: " + err.message;
+    }
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 
-window.renderCatalog = renderCatalog;
-window.loadCatalog = loadProducts;
-window.loadProducts = loadProducts;
-window.setCardUnit = setCardUnit;
-window.addToCart = addToCart;
-window.addGroupToCart = addGroupToCart;
-window.changeCartPieces = changeCartPieces;
-window.removeFromCart = removeFromCart;
-window.clearCart = clearCart;
-window.applyPromo = applyPromo;
-window.copyOrderText = copyOrderText;
-window.switchTab = switchTab;
-window.sendSuggestion = sendSuggestion;
-
-document.addEventListener("DOMContentLoaded", () => {
-  loadProducts();
+(function init() {
+  const savedTheme = localStorage.getItem("rome_theme");
+  if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+  loadCatalog(false);
   renderCart();
-});
+})();
 </script>
 </body>
 </html>
