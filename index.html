@@ -594,12 +594,30 @@ function getGroupIconSVG(groupName) {
   if (g.includes("блок")) return svgCube({ top: "#7cb342", left: "#558b2f", right: "#33691e", stroke: "#1b3b0e" }, "solid");
   return svgStar();
 }
+let REPO_FILES = null;
+const REPO_FILES_READY = fetch("https://github.com")
+  .then(r => r.ok ? r.json() : null)
+  .then(data => {
+    if (!data || !Array.isArray(data.tree)) return;
+    REPO_FILES = new Map();
+    data.tree.forEach(node => {
+      if (node.type === "blob" && node.path.endsWith(".png")) {
+        const fileName = node.path.split("/").pop().toLowerCase();
+        if (!REPO_FILES.has(fileName) || node.path.startsWith("textures/")) {
+          REPO_FILES.set(fileName, node.path);
+        }
+      }
+    });
+    if (typeof renderCatalog === "function" && allItems.length > 0) renderCatalog();
+  })
+  .catch(() => {});
+
 function getTextureCandidates(rawName, isGroup) {
   const n = (rawName || "").toLowerCase().trim();
   const list = [];
 
   if (!isGroup && n) {
-    list.push(`${encodeURIComponent(n)}.png`);
+    list.push(`${n}.png`);
   }
 
   const COLORS = [
@@ -744,54 +762,41 @@ function getTextureCandidates(rawName, isGroup) {
   if (n.includes("топор")) list.push(`${mat}_axe.png`);
   if (n.includes("лопат")) list.push(`${mat}_shovel.png`);
   if (n.includes("шлем")) list.push(`${mat}_helmet.png`);
-  if (n.includes("нагруд")) list.push(`${mat}_chestplate.png`);
-  if (n.includes("понож") || n.includes("штан")) list.push(`${mat}_leggings.png`);
-  if (n.includes("ботин")) list.push(`${mat}_boots.png`);
-
-  if (n.includes("золот") && n.includes("морков")) list.push("golden_carrot.png");
-  if (n.includes("морков")) list.push("carrot.png");
-  if (n.includes("зачар") && n.includes("яблок")) list.push("enchanted_golden_apple.png");
-  if (n.includes("золот") && n.includes("яблок")) list.push("golden_apple.png");
-  if (n.includes("яблок")) list.push("apple.png");
-  if (n.includes("стейк") || n.includes("говяд")) list.push("cooked_beef.png");
-  if (n.includes("свинин")) list.push("cooked_porkchop.png");
-  if (n.includes("хлеб")) list.push("bread.png");
-  if (n.includes("сладк") && n.includes("ягод")) list.push("sweet_berries.png");
-  if (n.includes("светящ") && n.includes("ягод")) list.push("glow_berries.png");
-  if (n.includes("тыкв")) list.push("pumpkin_side.png");
-  if (n.includes("арбуз")) list.push("melon_side.png");
-  if (n.includes("грибосвет")) list.push("shroomlight.png");
-  if (n.includes("морск") && n.includes("фонар")) list.push("sea_lantern.png");
-  if (n.includes("светокам")) list.push("glowstone.png");
-  return list;
+  if (n.includes("нагруд")) list.push(${mat}_chestplate.png);
+if (n.includes("понож") || n.includes("штан")) list.push(${mat}_leggings.png);
+if (n.includes("ботин")) list.push(${mat}_boots.png);
+if (n.includes("золот") && n.includes("морков")) list.push("golden_carrot.png");
+if (n.includes("морков")) list.push("carrot.png");
+if (n.includes("зачар") && n.includes("яблок")) list.push("enchanted_golden_apple.png");
+if (n.includes("золот") && n.includes("яблок")) list.push("golden_apple.png");
+if (n.includes("яблок")) list.push("apple.png");
+if (n.includes("стейк") || n.includes("говяд")) list.push("cooked_beef.png");
+if (n.includes("свинин")) list.push("cooked_porkchop.png");
+if (n.includes("хлеб")) list.push("bread.png");
+if (n.includes("сладк") && n.includes("ягод")) list.push("sweet_berries.png");
+if (n.includes("светящ") && n.includes("ягод")) list.push("glow_berries.png");
+if (n.includes("тыкв")) list.push("pumpkin_side.png");
+if (n.includes("арбуз")) list.push("melon_side.png");
+if (n.includes("грибосвет")) list.push("shroomlight.png");
+if (n.includes("морск") && n.includes("фонар")) list.push("sea_lantern.png");
+if (n.includes("светокам")) list.push("glowstone.png");
+return list;
 }
-function handleTexError(img) {
-  const list = (img.dataset.fallbacks || "").split("|").filter(Boolean);
-  if (list.length > 0) {
-    img.src = list.shift();
-    img.dataset.fallbacks = list.join("|");
-  } else {
-    img.style.display = "none";
-    if (img.nextElementSibling) img.nextElementSibling.style.display = "block";
-  }
-  }
 function getItemIconSVG(rawName, groupName, isGroup) {
-  const baseCandidates = getTextureCandidates(rawName, isGroup);
-  const candidates = [];
-  baseCandidates.forEach(file => {
-    candidates.push(file);
-    if (!file.includes("/")) {
-      candidates.push("block/" + file);
-      candidates.push("item/" + file);
-    }
-  });
-
-  const fallbackSvg = `<svg viewBox="0 0 16 16" style="display:${candidates.length ? "none" : "block"};width:100%;height:100%"><rect x="2" y="2" width="12" height="12" rx="2" fill="#9b72cf"/><rect x="4" y="4" width="4" height="4" fill="#cbb2eb"/></svg>`;
-  if (candidates.length === 0) return fallbackSvg;
-
-  const first = candidates[0];
-  const rest = candidates.slice(1).join("|");
-  return `<img src="${first}" data-fallbacks="${rest}" alt="" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated;" onerror="handleTexError(this)">${fallbackSvg}`;
+const baseCandidates = getTextureCandidates(rawName, isGroup);
+const fallbackSvg = <svg viewBox="0 0 16 16" style="width:100%;height:100%"><rect x="2" y="2" width="12" height="12" rx="2" fill="#9b72cf"/><rect x="4" y="4" width="4" height="4" fill="#cbb2eb"/></svg>;
+if (REPO_FILES) {
+for (const file of baseCandidates) {
+const exactPath = REPO_FILES.get(file.toLowerCase());
+if (exactPath) {
+return <img src="${exactPath}" alt="" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated;">;
+}
+}
+return fallbackSvg;
+}
+if (baseCandidates.length === 0) return fallbackSvg;
+const f = baseCandidates[0];
+return <img src="textures/block/${f}" onerror="this.onerror=null;this.src='textures/item/${f}'" alt="" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated;">;
 }
 let allItems = [];
 let cart = JSON.parse(localStorage.getItem("rome_cart_v4") || "[]");
