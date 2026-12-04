@@ -1,748 +1,941 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="purple" data-anim="slow">
+<html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Римская Мечта — Магазин ресурсов</title>
-<style>
-:root{--bg:#f5f5f7;--card:#fff;--hdr:#fff;--txt:#1d1d1f;--mut:#6e6e73;--acc:#b8860b;--acc2:#9a7009;--acc-txt:#fff;--brd:#e5e5ea;--red:#ff3b30;--ok:#34c759;--sh:0 4px 12px rgba(0,0,0,.06)}
-[data-theme="dark"]{--bg:#121214;--card:#1c1c1f;--hdr:#1c1c1f;--txt:#f5f5f7;--mut:#98989d;--acc:#d4af37;--acc2:#e5c158;--acc-txt:#121214;--brd:#2c2c30;--sh:0 4px 12px rgba(0,0,0,.35)}
-[data-theme="purple"]{--bg:#191226;--card:#241a38;--hdr:#1f1630;--txt:#f3ecff;--mut:#a595c4;--acc:#f5b82e;--acc2:#ffd266;--acc-txt:#191226;--brd:#3c2d5c;--sh:0 6px 18px rgba(0,0,0,.4)}
-[data-anim="none"] *{transition:none!important;animation:none!important}
-[data-anim="slow"]{--t:.45s cubic-bezier(.22,1,.36,1)}
-@keyframes cardShake{0%{transform:translateY(-2px) rotate(0deg)}25%{transform:translateY(-5px) rotate(-1.3deg)}50%{transform:translateY(-3px) rotate(1.1deg)}75%{transform:translateY(-4px) rotate(-.5deg)}100%{transform:translateY(-4px) rotate(0deg)}}
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-body{background:var(--bg);color:var(--txt);transition:background var(--t),color var(--t);padding-bottom:60px}
-header{background:var(--hdr);border-bottom:1px solid var(--brd);padding:14px 24px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;box-shadow:var(--sh)}
-.brand{display:flex;align-items:center;gap:10px;font-size:1.35rem;font-weight:800;color:var(--acc)}
-.menu-wrap{position:relative}
-.dots{background:none;border:1px solid var(--brd);color:var(--txt);font-size:1.3rem;width:38px;height:38px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .12s ease,border-color .2s}
-.dots:hover{border-color:var(--acc);color:var(--acc)}
-.dots:active{transform:scale(.92)}
-.drop{display:none;position:absolute;right:0;top:46px;width:240px;background:var(--card);border:1px solid var(--brd);border-radius:12px;box-shadow:var(--sh);padding:8px;z-index:200}
-.drop.open{display:block}
-.m-title{font-size:.72rem;color:var(--mut);padding:6px 10px;text-transform:uppercase;font-weight:700}
-.m-item{width:100%;text-align:left;background:none;border:none;color:var(--txt);padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.92rem;display:flex;align-items:center;justify-content:space-between;transition:transform .12s ease,background .15s}
-.m-item:hover{background:var(--bg)}
-.m-item:active{transform:scale(.96)}
-.m-item.active-opt{color:var(--acc);font-weight:700}
-.m-div{height:1px;background:var(--brd);margin:6px 0}
-.wrap{max-width:980px;margin:24px auto;padding:0 16px}
-.tabs{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
-.tab{background:var(--card);border:1px solid var(--brd);color:var(--txt);padding:10px 18px;border-radius:10px;cursor:pointer;font-weight:600;font-size:.95rem;transition:transform .12s ease,background var(--t),color var(--t),border-color var(--t)}
-.tab:active{transform:scale(.94)}
-.tab.active{background:var(--acc);color:var(--acc-txt);border-color:var(--acc)}
-.pane{display:none}.pane.active{display:block}
-.card{background:var(--card);border:1px solid var(--brd);border-radius:14px;padding:20px;margin-bottom:20px;box-shadow:var(--sh)}
-.card h2{margin-bottom:14px;font-size:1.2rem}
-.status-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-size:.85rem;color:var(--mut);gap:10px;flex-wrap:wrap}
-.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;align-items:start}
-.p-card{background:var(--card);border:1px solid var(--brd);border-radius:14px;overflow:hidden;box-shadow:var(--sh);cursor:pointer;user-select:none;transition:transform var(--t),border-color var(--t),box-shadow var(--t)}
-.p-card:hover{border-color:var(--acc)}
-.p-card.open{border-color:var(--acc);transform:translateY(-4px);box-shadow:0 10px 24px rgba(0,0,0,.35)}
-[data-anim="slow"] .p-card.open{animation:cardShake .48s cubic-bezier(.36,.07,.19,.97) both}
-.p-top{padding:24px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;position:relative}
-.p-badge,.p-sub{position:absolute;top:10px;right:10px;background:var(--bg);border:1px solid var(--brd);color:var(--mut);font-size:.72rem;font-weight:700;padding:2px 7px;border-radius:99px}
-.p-icon svg{width:46px;height:46px;display:block;transition:transform var(--t)}
-.p-card:hover .p-icon svg{transform:scale(1.08)}
-.p-name{font-weight:700;font-size:.98rem;line-height:1.25}
-.p-drawer{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--t)}
-.p-card.open .p-drawer{grid-template-rows:1fr}
-.p-drawer-inner{overflow:hidden}
-.p-drawer-content{padding:12px 14px 14px;border-top:1px solid var(--brd);background:var(--bg);display:flex;flex-direction:column;gap:10px;opacity:0;transform:translateY(-8px);transition:opacity var(--t),transform var(--t)}
-.p-card.open .p-drawer-content{opacity:1;transform:translateY(0)}
-.color-palette{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding-bottom:4px;border-bottom:1px dashed var(--brd)}
-.c-dot{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;transition:transform .12s,box-shadow .15s;flex-shrink:0}
-.c-dot:hover{transform:scale(1.15)}
-.c-dot.active{border-color:var(--acc);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--acc);transform:scale(1.12)}
-.var-row,.lvl-palette{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding-bottom:8px;border-bottom:1px dashed var(--brd)}
-.lvl-pill,.lvl-btn{min-width:34px;height:30px;padding:0 10px;border-radius:7px;border:1px solid var(--brd);background:var(--card);color:var(--txt);font-weight:700;font-size:.82rem;cursor:pointer;transition:.15s;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lvl-pill:hover,.lvl-btn:hover{border-color:var(--acc);color:var(--acc)}
-.lvl-pill.active,.lvl-btn.active{background:var(--acc);color:var(--acc-txt);border-color:var(--acc)}
-.p-meta{display:flex;justify-content:space-between;align-items:center;font-size:.86rem}
-.price{font-weight:800;color:var(--acc);font-size:.98rem}
-.qty-txt{color:var(--mut);font-size:.82rem}
-.unit-pick{display:flex;gap:4px;background:var(--card);padding:3px;border-radius:8px;border:1px solid var(--brd)}
-.u-btn{flex:1;background:none;border:none;color:var(--mut);font-size:.76rem;font-weight:700;padding:4px 6px;border-radius:6px;cursor:pointer;transition:.15s}
-.u-btn:hover{color:var(--txt)}
-.u-btn.active{background:var(--acc);color:var(--acc-txt)}
-.card-actions{display:flex;align-items:center;width:100%}
-.stepper{display:flex;align-items:center;background:var(--card);border:1px solid transparent;border-radius:8px;overflow:hidden;height:36px;max-width:0;opacity:0;margin-right:0;pointer-events:none;transition:max-width var(--t),opacity var(--t),margin-right var(--t),border-color var(--t)}
-.card-actions.active .stepper{max-width:96px;opacity:1;margin-right:8px;border-color:var(--brd);pointer-events:auto}
-.st-btn{background:none;border:none;color:var(--txt);width:30px;height:100%;font-size:1.1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .1s ease,background .15s,color .15s}
-.st-btn:hover{background:var(--bg);color:var(--acc)}
-.st-btn:active{transform:scale(.84)}
-.st-val{min-width:26px;text-align:center;font-weight:700;font-size:.9rem;padding:0 2px;flex-shrink:0}
-.add-btn{flex:1;min-width:0;height:36px;background:var(--acc);color:var(--acc-txt);border:none;border-radius:8px;font-weight:800;font-size:.86rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px;transition:transform .12s cubic-bezier(.34,1.56,.64,1),background .15s,flex var(--t)}
-.add-btn:hover{background:var(--acc2)}
-.add-btn:active{transform:scale(.9)}
-.fg{margin-bottom:14px}
-.fg label{display:block;margin-bottom:6px;font-weight:600;font-size:.88rem}
-input,textarea,select{width:100%;padding:9px 12px;border:1px solid var(--brd);border-radius:8px;background:var(--bg);color:var(--txt);font-size:.92rem;outline:none}
-input:focus,textarea:focus,select:focus{border-color:var(--acc)}
-input[type="number"]{-moz-appearance:textfield;appearance:textfield}
-input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.num-box{position:relative;display:inline-flex;align-items:center;width:100%}
-.num-box input{padding-right:28px}
-.num-arrows{position:absolute;right:4px;top:3px;bottom:3px;width:20px;display:flex;flex-direction:column;gap:2px}
-.num-arr{flex:1;background:var(--card);border:1px solid var(--brd);color:var(--txt);border-radius:4px;font-size:9px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:transform .1s ease}
-.num-arr:hover{border-color:var(--acc);color:var(--acc)}
-.num-arr:active{transform:scale(.88)}
-.btn{background:var(--acc);color:var(--acc-txt);border:none;padding:9px 16px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.9rem;transition:transform .12s cubic-bezier(.34,1.56,.64,1),background .15s}
-.btn:hover{background:var(--acc2)}
-.btn:active{transform:scale(.93)}
-.btn:disabled{opacity:.6;cursor:not-allowed}
-.btn-red{background:var(--red);color:#fff;padding:6px 10px;font-size:.8rem}
-.btn-sm{padding:6px 12px;font-size:.82rem}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--brd);vertical-align:middle}
-th{color:var(--mut);font-size:.78rem;text-transform:uppercase}
-.cart-controls{display:flex;align-items:center;gap:6px;max-width:250px}
-.cart-total{margin-top:18px;padding:16px;background:var(--bg);border:1px solid var(--brd);border-radius:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-.total-num{font-size:1.4rem;font-weight:800;color:var(--acc)}
-.ticket{border:1px solid var(--brd);border-radius:10px;padding:14px;margin-bottom:12px;background:var(--bg)}
-.t-head{display:flex;justify-content:space-between;margin-bottom:6px;font-size:.82rem;color:var(--mut)}
-.t-body{font-size:.95rem;white-space:pre-wrap}
-.t-wish{margin-top:8px;padding-top:8px;border-top:1px dashed var(--brd);font-size:.88rem;color:var(--mut);white-space:pre-wrap}
-.toast{position:fixed;bottom:20px;right:20px;background:var(--acc);color:var(--acc-txt);padding:10px 18px;border-radius:10px;font-weight:700;font-size:.9rem;box-shadow:var(--sh);opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .25s,transform .25s;z-index:400}
-.toast.show{opacity:1;transform:translateY(0)}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Римская Мечта — Магазин</title>
+  <style>
+    :root {
+      --bg-main: #151221;
+      --bg-card: #1f1b30;
+      --bg-card-hover: #27223c;
+      --bg-input: #120f1d;
+      --accent: #facc15;
+      --accent-hover: #eab308;
+      --accent-text: #151221;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #2e2947;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --group-badge: #3b82f6;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      background-color: #1a1629;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 10px;
+      padding: 16px 24px 0;
+      max-width: 1200px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 24px 60px;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .categories-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .cat-chip {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .cat-chip:hover {
+      color: var(--text-main);
+      border-color: #47406b;
+    }
+
+    .cat-chip.active {
+      background: rgba(250, 204, 21, 0.15);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent);
+    }
+
+    /* Группы товаров (по двоеточию) */
+    .group-section {
+      margin-bottom: 28px;
+      background: rgba(31, 27, 48, 0.45);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .group-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .group-count {
+      font-size: 0.8rem;
+      background: rgba(250, 204, 21, 0.15);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+
+    .btn-group-add {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-group-add:hover {
+      background: #3b82f6;
+      color: #fff;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .product-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .product-card:hover {
+      border-color: #47406b;
+      transform: translateY(-2px);
+    }
+
+    .product-cat {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .product-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .product-stock {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .product-stock.out {
+      color: var(--danger);
+    }
+
+    /* Переключатель единиц измерения внутри карточки */
+    .unit-switcher {
+      display: flex;
+      background: var(--bg-input);
+      border-radius: 8px;
+      padding: 3px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .unit-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 5px 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .unit-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .price-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .price-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .qty-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      width: 28px;
+      height: 28px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    .qty-btn:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .qty-input {
+      width: 44px;
+      text-align: center;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    /* Корзина и формы */
+    .section-view {
+      display: none;
+    }
+
+    .section-view.active {
+      display: block;
+    }
+
+    .cart-layout {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 24px;
+    }
+
+    @media (max-width: 860px) {
+      .cart-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cart-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .summary-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      position: sticky;
+      top: 84px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-group input, .form-group textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .form-group input:focus, .form-group textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .status-banner {
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: rgba(250, 204, 21, 0.1);
+      border: 1px solid rgba(250, 204, 21, 0.3);
+      color: var(--accent);
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+    }
+
+    .status-banner.error {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: 0.25s;
+      z-index: 999;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
 </head>
 <body>
 
-<header>
-    <div class="brand">
-        <span id="logoIcon"></span>
-        <span>Римская Мечта</span>
-    </div>
-    <div class="menu-wrap">
-        <button class="dots" id="dotsBtn" title="Меню">⋮</button>
-        <div class="drop" id="dropMenu">
-            <div class="m-title">Тема оформления</div>
-            <button class="m-item" data-theme-set="light">☀️ Светлая</button>
-            <button class="m-item" data-theme-set="dark">🌙 Тёмная</button>
-            <button class="m-item" data-theme-set="purple">🪻 Тёмно-фиолетовая</button>
-            <div class="m-div"></div>
-            <div class="m-title">Анимация</div>
-            <button class="m-item" data-anim-set="none">1. Без анимации</button>
-            <button class="m-item" data-anim-set="slow">2. Медленная</button>
+  <header>
+    <div class="brand">Римская Мечта</div>
+    <button class="btn-primary" onclick="loadCatalog(true)">🔄 Обновить</button>
+  </header>
+
+  <div class="nav-tabs">
+    <button class="tab-btn active" data-tab="catalog" onclick="switchTab('catalog')">📦 Ассортимент</button>
+    <button class="tab-btn" data-tab="cart" onclick="switchTab('cart')">🛒 Корзина (<span id="cartCountBadge">0</span>)</button>
+    <button class="tab-btn" data-tab="suggestions" onclick="switchTab('suggestions')">💡 Предложения</button>
+  </div>
+
+  <div class="container">
+    <!-- ВКЛАДКА: АССОРТИМЕНТ -->
+    <div id="view-catalog" class="section-view active">
+      <div class="toolbar">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Поиск товара или группы (например: Дерево, Руда)..." oninput="renderCatalog()" />
         </div>
-    </div>
-</header>
+      </div>
 
-<div class="wrap">
-    <div class="tabs">
-        <button class="tab active" data-tab="catalog">📦 Ассортимент</button>
-        <button class="tab" data-tab="cart">🛒 Корзина (<span id="cartCount">0</span>)</button>
-        <button class="tab" data-tab="sug">💡 Предложения</button>
+      <div id="categoriesBar" class="categories-bar"></div>
+      <div id="statusBox"></div>
+      <div id="catalogContainer"></div>
     </div>
 
-    <div id="pane-catalog" class="pane active">
-        <div class="status-bar">
-            <span id="syncStatus">Загрузка ассортимента...</span>
-            <button class="btn btn-sm" id="refreshBtn">🔄 Обновить</button>
+    <!-- ВКЛАДКА: КОРЗИНА -->
+    <div id="view-cart" class="section-view">
+      <div class="cart-layout">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h2>Ваш заказ</h2>
+            <button class="btn-secondary" onclick="clearCart()">Очистить корзину</button>
+          </div>
+          <div id="cartItemsList"></div>
         </div>
-        <div class="grid-cards" id="catGrid"></div>
-    </div>
 
-    <div id="pane-cart" class="pane">
-        <div class="card">
-            <h2>Калькулятор ресурсов</h2>
-            <div id="cartEmpty" style="color:var(--mut)">Корзина пуста. Нажмите на нужную карточку в ассортименте, выберите количество и добавьте ресурс.</div>
-            <div id="cartContent" style="display:none">
-                <table>
-                    <thead><tr><th>Ресурс</th><th>Цена за ед.</th><th>Нужное кол-во</th><th>Сумма</th><th></th></tr></thead>
-                    <tbody id="cartBody"></tbody>
-                </table>
-                <div class="cart-total">
-                    <div>
-                        <div style="font-size:.85rem;color:var(--mut)">Итоговая стоимость:</div>
-                        <div class="total-num" id="cartTotal">0 АР</div>
-                    </div>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap">
-                        <button class="btn" style="background:var(--mut);color:#fff" id="clearCartBtn">Очистить</button>
-                        <button class="btn" id="copyCartBtn">📋 Скопировать список</button>
-                    </div>
-                </div>
+        <div class="summary-box">
+          <h3 style="margin-bottom:14px;">Оформление</h3>
+          <div class="form-group">
+            <label>Ваш никнейм в игре</label>
+            <input type="text" id="playerNick" placeholder="Например: Steve" oninput="updateOrderPreview()" />
+          </div>
+          <div class="form-group">
+            <label>Куда доставить / координаты / комментарий</label>
+            <input type="text" id="orderComment" placeholder="Спавн, сундук №4..." oninput="updateOrderPreview()" />
+          </div>
+          <div class="form-group">
+            <label>Промокод</label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="promoInput" placeholder="Введите код" />
+              <button class="btn-secondary" onclick="applyPromo()">ОК</button>
             </div>
+            <small id="promoStatus" style="color:var(--success); display:block; margin-top:4px;"></small>
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:12px; margin:14px 0;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+              <span style="color:var(--text-muted);">Позиций:</span>
+              <span id="summaryPositions">0</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+              <span style="color:var(--text-muted);">Скидка:</span>
+              <span id="summaryDiscount">0%</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:1.2rem; font-weight:800; color:var(--accent);">
+              <span>Итого:</span>
+              <span id="summaryTotal">0 АР</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Текст заказа для копирования</label>
+            <textarea id="orderOutputText" rows="5" readonly></textarea>
+          </div>
+
+          <button class="btn-primary" style="width:100%; justify-content:center;" onclick="copyOrderText()">📋 Скопировать заказ</button>
         </div>
+      </div>
     </div>
 
-    <div id="pane-sug" class="pane">
-        <div class="card">
-            <h2>Предложить блоки для будущего ассортимента</h2>
-            <div class="fg"><label>Ваш ник (необязательно)</label><input type="text" id="sugNick" placeholder="Анонимный житель"></div>
-            <div class="fg"><label>Какие блоки хотите видеть в продаже?</label><textarea id="sugText" rows="3" placeholder="Напишите список блоков..."></textarea></div>
-            <div class="fg"><label>Пожелания по сайту</label><textarea id="sugSiteWish" rows="2" placeholder="напишите свои пожелания по сайту для S0fa"></textarea></div>
-            <button class="btn" id="addSugBtn">Отправить предложение</button>
+    <!-- ВКЛАДКА: ПРЕДЛОЖЕНИЯ -->
+    <div id="view-suggestions" class="section-view">
+      <div class="summary-box" style="max-width:560px; margin:0 auto; position:static;">
+        <h2 style="margin-bottom:8px;">Предложить товар</h2>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:16px;">
+          Не нашли нужный ресурс в «Римской Мечте»? Напишите, что добавить в ассортимент.
+        </p>
+        <div class="form-group">
+          <label>Ваш ник</label>
+          <input type="text" id="sugNick" placeholder="Ваш игровой ник" />
         </div>
-        <div class="card"><h2>Ваши отправленные предложения</h2><div id="sugList"></div></div>
+        <div class="form-group">
+          <label>Какой товар нужен и в каком объёме</label>
+          <textarea id="sugText" rows="4" placeholder="Например: Незеритовые слитки, 10 шт."></textarea>
+        </div>
+        <button class="btn-primary" style="width:100%; justify-content:center;" onclick="copySuggestion()">📋 Скопировать заявку</button>
+      </div>
     </div>
-</div>
+  </div>
 
-<div class="toast" id="toast"></div>
+  <div id="toast" class="toast">Скопировано!</div>
 <script>
-const ITEMS = [
-    // Обычные и дорогие ресурсы
-    { id: "netherite_ingot", name: "Незеритовый слиток", price: 11, category: "Руды и Слитки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_netherite_ingot.png" },
-    { id: "netherite_scrap", name: "Незеритовый лом", price: 2.5, category: "Руды и Слитки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_netherite_scrap.png" },
-    { id: "ancient_debris", name: "Древние обломки", price: 2.5, category: "Руды и Слитки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_ancient_debris.png" },
-    { id: "diamond", name: "Алмаз", price: 1, category: "Руды и Слитки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_diamond.png" },
-    { id: "emerald", name: "Изумруд", price: 0.15, category: "Руды и Слитки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_emerald.png" },
-    { id: "gold_ingot", name: "Золотой слиток", price: 0.25, category: "Руды и Слитки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_gold_ingot.png" },
-    { id: "iron_ingot", name: "Железный слиток", price: 0.2, category: "Руды и Слитки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_iron_ingot.png" },
-    { id: "copper_ingot", name: "Медный слиток", price: 0.08, category: "Руды и Слитки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_copper_ingot.png" },
-    { id: "lapis_lazuli", name: "Лазурит", price: 0.08, category: "Руды и Слитки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_lapis_lazuli.png" },
-    { id: "redstone", name: "Редстоун", price: 0.06, category: "Руды и Слитки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_redstone.png" },
-    { id: "quartz", name: "Кварц", price: 0.1, category: "Руды и Слитки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_quartz.png" },
-    { id: "coal", name: "Уголь", price: 0.06, category: "Руды и Слитки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_coal.png" },
-
-    // Редкие и эндгейм предметы
-    { id: "elytra", name: "Элитры", price: 110, category: "Редкие предметы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_elytra.png" },
-    { id: "totem", name: "Тотем бессмертия", price: 8, category: "Редкие предметы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_totem_of_undying.png" },
-    { id: "beacon", name: "Маяк", price: 28, category: "Редкие предметы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_beacon.png" },
-    { id: "nether_star", name: "Звезда Незера", price: 25, category: "Редкие предметы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_nether_star.png" },
-    { id: "shulker_shell", name: "Панцирь шалкера", price: 3.5, category: "Редкие предметы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_shulker_shell.png" },
-    { id: "shulker_box", name: "Шалкеровый ящик", price: 7.5, category: "Редкие предметы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_shulker_box.png" },
-    { id: "trident", name: "Трезубец", price: 18, category: "Редкие предметы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_trident.png" },
-    { id: "mace", name: "Булава", price: 65, category: "Редкие предметы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_mace.png" },
-    { id: "heavy_core", name: "Тяжёлое ядро", price: 55, category: "Редкие предметы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_heavy_core.png" },
-    { id: "enchanted_golden_apple", name: "Зачарованное золотое яблоко", price: 22, category: "Редкие предметы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_enchanted_golden_apple.png" },
-    { id: "golden_apple", name: "Золотое яблоко", price: 2.2, category: "Редкие предметы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_golden_apple.png" },
-    { id: "ender_pearl", name: "Жемчуг Края", price: 0.25, category: "Редкие предметы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_ender_pearl.png" },
-    { id: "blaze_rod", name: "Огненный стержень", price: 0.4, category: "Редкие предметы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_blaze_rod.png" },
-    { id: "ghast_tear", name: "Слеза гаста", price: 1.5, category: "Редкие предметы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_ghast_tear.png" },
-    { id: "sponge", name: "Губка", price: 2, category: "Редкие предметы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_sponge.png" },
-    { id: "heart_of_the_sea", name: "Сердце моря", price: 9, category: "Редкие предметы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_heart_of_the_sea.png" },
-    { id: "conduit", name: "Морской проводник", price: 14, category: "Редкие предметы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_conduit.png" },
-
-    // Дерево (с двоеточием для группировки)
-    { id: "oak_log", name: "Бревно: Дуб", price: 0.08, category: "Дерево", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_oak_log.png" },
-    { id: "spruce_log", name: "Бревно: Ель", price: 0.08, category: "Дерево", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_spruce_log.png" },
-    { id: "birch_log", name: "Бревно: Берёза", price: 0.08, category: "Дерево", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_birch_log.png" },
-    { id: "dark_oak_log", name: "Бревно: Тёмный дуб", price: 0.09, category: "Дерево", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_dark_oak_log.png" },
-    { id: "jungle_log", name: "Бревно: Тропическое", price: 0.1, category: "Дерево", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_jungle_log.png" },
-    { id: "acacia_log", name: "Бревно: Акация", price: 0.09, category: "Дерево", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_acacia_log.png" },
-    { id: "mangrove_log", name: "Бревно: Мангровое", price: 0.11, category: "Дерево", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_mangrove_log.png" },
-    { id: "cherry_log", name: "Бревно: Вишня", price: 0.12, category: "Дерево", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_cherry_log.png" },
-    { id: "pale_oak_log", name: "Бревно: Бледный дуб", price: 0.14, category: "Дерево", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_pale_oak_log.png" },
-    { id: "crimson_stem", name: "Стебель: Багровый", price: 0.12, category: "Дерево", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_crimson_stem.png" },
-    { id: "warped_stem", name: "Стебель: Искажённый", price: 0.12, category: "Дерево", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_warped_stem.png" },
-    { id: "bamboo_block", name: "Блок: Бамбук", price: 0.07, category: "Дерево", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_bamboo_block.png" },
-
-    // Камень и строительные блоки
-    { id: "stone", name: "Камень: Гладкий камень", price: 0.05, category: "Строительные блоки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_stone.png" },
-    { id: "cobblestone", name: "Камень: Булыжник", price: 0.03, category: "Строительные блоки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_cobblestone.png" },
-    { id: "deepslate", name: "Камень: Глубинный сланец", price: 0.06, category: "Строительные блоки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_deepslate.png" },
-    { id: "tuff", name: "Камень: Туф", price: 0.06, category: "Строительные блоки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_tuff.png" },
-    { id: "calcite", name: "Камень: Кальцит", price: 0.12, category: "Строительные блоки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_calcite.png" },
-    { id: "blackstone", name: "Камень: Чернит", price: 0.08, category: "Строительные блоки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_blackstone.png" },
-    { id: "basalt", name: "Камень: Базальт", price: 0.07, category: "Строительные блоки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_basalt.png" },
-    { id: "quartz_block", name: "Блок: Кварц", price: 0.35, category: "Строительные блоки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_quartz_block.png" },
-    { id: "prismarine", name: "Блок: Призмарин", price: 0.18, category: "Строительные блоки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_prismarine.png" },
-    { id: "sea_lantern", name: "Свет: Морской фонарь", price: 0.45, category: "Строительные блоки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_sea_lantern.png" },
-    { id: "glowstone", name: "Свет: Светокамень", price: 0.25, category: "Строительные блоки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_glowstone.png" },
-    { id: "shroomlight", name: "Свет: Грибосвет", price: 0.3, category: "Строительные блоки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_shroomlight.png" },
-    { id: "ochre_froglight", name: "Свет: Охристая квампа", price: 0.6, category: "Строительные блоки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_ochre_froglight.png" },
-    { id: "verdant_froglight", name: "Свет: Малахитовая квампа", price: 0.6, category: "Строительные блоки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_verdant_froglight.png" },
-    { id: "pearlescent_froglight", name: "Свет: Перламутровая квампа", price: 0.6, category: "Строительные блоки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_pearlescent_froglight.png" },
-    { id: "obsidian", name: "Обсидиан", price: 0.35, category: "Строительные блоки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_obsidian.png" },
-    { id: "crying_obsidian", name: "Плачущий обсидиан", price: 0.8, category: "Строительные блоки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_crying_obsidian.png" },
-    { id: "glass", name: "Стекло", price: 0.06, category: "Строительные блоки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_glass.png" },
-    { id: "tinted_glass", name: "Тонированное стекло", price: 0.25, category: "Строительные блоки", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_tinted_glass.png" },
-
-    // Бетон (сгруппирован по "Бетон:")
-    { id: "white_concrete", name: "Бетон: Белый", price: 0.1, category: "Бетон и Терракота", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_white_concrete.png" },
-    { id: "light_gray_concrete", name: "Бетон: Светло-серый", price: 0.1, category: "Бетон и Терракота", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_light_gray_concrete.png" },
-    { id: "gray_concrete", name: "Бетон: Серый", price: 0.1, category: "Бетон и Терракота", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_gray_concrete.png" },
-    { id: "black_concrete", name: "Бетон: Чёрный", price: 0.12, category: "Бетон и Терракота", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_black_concrete.png" },
-    { id: "brown_concrete", name: "Бетон: Коричневый", price: 0.11, category: "Бетон и Терракота", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_brown_concrete.png" },
-    { id: "red_concrete", name: "Бетон: Красный", price: 0.1, category: "Бетон и Терракота", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_red_concrete.png" },
-    { id: "orange_concrete", name: "Бетон: Оранжевый", price: 0.1, category: "Бетон и Терракота", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_orange_concrete.png" },
-    { id: "yellow_concrete", name: "Бетон: Жёлтый", price: 0.1, category: "Бетон и Терракота", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_yellow_concrete.png" },
-    { id: "lime_concrete", name: "Бетон: Лаймовый", price: 0.11, category: "Бетон и Терракота", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_lime_concrete.png" },
-    { id: "green_concrete", name: "Бетон: Зелёный", price: 0.11, category: "Бетон и Терракота", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_green_concrete.png" },
-    { id: "cyan_concrete", name: "Бетон: Бирюзовый", price: 0.11, category: "Бетон и Терракота", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_cyan_concrete.png" },
-    { id: "light_blue_concrete", name: "Бетон: Голубой", price: 0.11, category: "Бетон и Терракота", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_light_blue_concrete.png" },
-    { id: "blue_concrete", name: "Бетон: Синий", price: 0.11, category: "Бетон и Терракота", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_blue_concrete.png" },
-    { id: "purple_concrete", name: "Бетон: Фиолетовый", price: 0.11, category: "Бетон и Терракота", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_purple_concrete.png" },
-    { id: "magenta_concrete", name: "Бетон: Пурпурный", price: 0.11, category: "Бетон и Терракота", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_magenta_concrete.png" },
-    { id: "pink_concrete", name: "Бетон: Розовый", price: 0.11, category: "Бетон и Терракота", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_pink_concrete.png" },
-
-    // Терракота
-    { id: "terracotta", name: "Терракота: Обычная", price: 0.08, category: "Бетон и Терракота", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_terracotta.png" },
-    { id: "white_terracotta", name: "Терракота: Белая", price: 0.09, category: "Бетон и Терракота", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_white_terracotta.png" },
-    { id: "red_terracotta", name: "Терракота: Красная", price: 0.09, category: "Бетон и Терракота", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_red_terracotta.png" },
-    { id: "yellow_terracotta", name: "Терракота: Жёлтая", price: 0.09, category: "Бетон и Терракота", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_yellow_terracotta.png" },
-    { id: "cyan_terracotta", name: "Терракота: Бирюзовая", price: 0.09, category: "Бетон и Терракота", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_cyan_terracotta.png" },
-
-    // Механизмы и Редстоун
-    { id: "hopper", name: "Механизм: Воронка", price: 1.1, category: "Механизмы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_hopper.png" },
-    { id: "piston", name: "Механизм: Поршень", price: 0.35, category: "Механизмы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_piston.png" },
-    { id: "sticky_piston", name: "Механизм: Липкий поршень", price: 0.55, category: "Механизмы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_sticky_piston.png" },
-    { id: "observer", name: "Механизм: Наблюдатель", price: 0.4, category: "Механизмы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_observer.png" },
-    { id: "repeater", name: "Механизм: Повторитель", price: 0.25, category: "Механизмы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_repeater.png" },
-    { id: "comparator", name: "Механизм: Компаратор", price: 0.35, category: "Механизмы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_comparator.png" },
-    { id: "dispenser", name: "Механизм: Раздатчик", price: 0.45, category: "Механизмы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_dispenser.png" },
-    { id: "dropper", name: "Механизм: Выбрасыватель", price: 0.2, category: "Механизмы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_dropper.png" },
-    { id: "crafter", name: "Механизм: Сборщик", price: 1.3, category: "Механизмы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_crafter.png" },
-    { id: "slime_block", name: "Блок: Слизь", price: 1.2, category: "Механизмы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_slime_block.png" },
-    { id: "honey_block", name: "Блок: Мёд", price: 1.2, category: "Механизмы", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_honey_block.png" },
-
-    // Еда и Расходники
-    { id: "golden_carrot", name: "Еда: Золотая морковь", price: 0.22, category: "Еда и Расходники", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_golden_carrot.png" },
-    { id: "cooked_beef", name: "Еда: Стейк", price: 0.08, category: "Еда и Расходники", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_cooked_beef.png" },
-    { id: "cooked_porkchop", name: "Еда: Жареная свинина", price: 0.08, category: "Еда и Расходники", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_cooked_porkchop.png" },
-    { id: "firework_rocket", name: "Фейерверк (полёт 3)", price: 0.15, category: "Еда и Расходники", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_firework_rocket.png" },
-    { id: "experience_bottle", name: "Пузырёк опыта", price: 0.35, category: "Еда и Расходники", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_experience_bottle.png" },
-    { id: "gunpowder", name: "Порох", price: 0.12, category: "Еда и Расходники", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_gunpowder.png" },
-    { id: "bone_meal", name: "Костная мука", price: 0.05, category: "Еда и Расходники", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_bone_meal.png" },
-    { id: "leather", name: "Кожа", price: 0.15, category: "Еда и Расходники", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_leather.png" },
-    { id: "bookshelf", name: "Книжная полка", price: 0.65, category: "Еда и Расходники", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_bookshelf.png" },
-
-    // Зачарованные книги
-    { id: "book_mending", name: "Книга: Починка", price: 12, category: "Зачарованные книги", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_enchanted_book.png" },
-    { id: "book_unbreaking_3", name: "Книга: Прочность III", price: 6, category: "Зачарованные книги", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_enchanted_book.png" },
-    { id: "book_efficiency_5", name: "Книга: Эффективность V", price: 8, category: "Зачарованные книги", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_enchanted_book.png" },
-    { id: "book_fortune_3", name: "Книга: Удача III", price: 8, category: "Зачарованные книги", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_enchanted_book.png" },
-    { id: "book_silk_touch", name: "Книга: Шёлковое касание", price: 7, category: "Зачарованные книги", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_enchanted_book.png" },
-    { id: "book_protection_4", name: "Книга: Защита IV", price: 8, category: "Зачарованные книги", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_enchanted_book.png" },
-    { id: "book_sharpness_5", name: "Книга: Острота V", price: 8, category: "Зачарованные книги", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_enchanted_book.png" },
-    { id: "book_looting_3", name: "Книга: Добыча III", price: 8, category: "Зачарованные книги", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_enchanted_book.png" },
-    { id: "book_feather_falling_4", name: "Книга: Невесомость IV", price: 6, category: "Зачарованные книги", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_enchanted_book.png" },
-    { id: "book_swift_sneak_3", name: "Книга: Проворство III", price: 16, category: "Зачарованные книги", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_enchanted_book.png" },
-    { id: "book_wind_burst_3", name: "Книга: Порыв ветра III", price: 35, category: "Зачарованные книги", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_enchanted_book.png" },
-    { id: "book_density_5", name: "Книга: Плотность V", price: 14, category: "Зачарованные книги", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_enchanted_book.png" },
-    { id: "book_breach_4", name: "Книга: Пробитие IV", price: 14, category: "Зачарованные книги", icon: "https://mc.nerothe.com/img/1.21.4/minecraft_enchanted_book.png" }
-];
-
-// Состояние приложения
-let state = {
-    category: 'all',
-    search: '',
-    hideGroupButtons: false,
-    // Выбранная единица измерения в каждой карточке ('pcs', 'stack', 'double')
-    cardUnits: {},
-    // Корзина: { itemId: количество_в_штуках }
-    cart: JSON.parse(localStorage.getItem('rimskaya_mechta_cart') || '{}'),
-    promoCode: '',
-    discountPercent: 0
-};
+const SHEET_ID = '1-8l7h23z5u8M2l3_k0_u3eW8z-9vQ1n9r0_example'; // Замените на ваш ID таблицы при необходимости
+const SHEET_NAME = 'Лист1';
 
 const UNIT_MULTIPLIERS = {
-    pcs: 1,
-    stack: 64,
-    double: 3456 // 54 стака (двойной сундук)
+  pcs: 1,
+  stack: 64,
+  double: 3456
 };
 
 const UNIT_LABELS = {
-    pcs: 'шт.',
-    stack: 'стак',
-    double: 'дабл'
+  pcs: 'шт.',
+  stack: 'стак',
+  double: 'дабл'
 };
 
-// Инициализация единиц измерения карточек по умолчанию -> 'stack'
-ITEMS.forEach(item => {
-    state.cardUnits[item.id] = 'stack';
-});
+const PROMO_CODES = {
+  'ROME10': 0.10,
+  'START15': 0.15,
+  'VIP20': 0.20
+};
 
-function saveCart() {
-    localStorage.setItem('rimskaya_mechta_cart', JSON.stringify(state.cart));
+let allProducts = [];
+let cart = [];
+let activeCategory = 'Все';
+let searchQuery = '';
+let appliedPromo = null;
+
+function setStatusMessage(text, isError = false) {
+  const grid = document.getElementById('productsGrid') || document.getElementById('catalogGrid') || document.querySelector('.products-grid');
+  if (grid) {
+    grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 32px; color: ${isError ? '#ff6b6b' : '#b8b2d8'}; font-size: 15px;">${text}</div>`;
+  }
+}
+
+async function loadProducts() {
+  setStatusMessage('Загрузка ассортимента из таблицы...');
+  try {
+    const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`HTTP ошибка: ${response.status}. Проверьте доступ к таблице.`);
+    }
+    const rawText = await response.text();
+    const jsonMatch = rawText.match(/google\.visualization\.Query\.setResponse\((.*)\);/);
+    if (!jsonMatch || !jsonMatch[1]) {
+      throw new Error('Таблица недоступна. Включите «Доступ по ссылке: Читатель» в Google Таблицах.');
+    }
+    const data = JSON.parse(jsonMatch[1]);
+    const rows = data.table.rows || [];
+    const cols = data.table.cols || [];
+
+    allProducts = [];
+    rows.forEach((row, index) => {
+      if (!row.c) return;
+      const getVal = (i) => (row.c[i] && row.c[i].v !== null && row.c[i].v !== undefined) ? String(row.c[i].v).trim() : '';
+
+      const rawName = getVal(0);
+      if (!rawName || rawName.toLowerCase() === 'название' || rawName.toLowerCase() === 'товар') return;
+
+      const priceRaw = parseFloat(getVal(1).replace(',', '.')) || 0;
+      const stockRaw = parseInt(getVal(2), 10);
+      const category = getVal(3) || 'Разное';
+      const icon = getVal(4) || '📦';
+
+      let groupName = null;
+      let itemName = rawName;
+      if (rawName.includes(':')) {
+        const parts = rawName.split(':');
+        groupName = parts[0].trim();
+        itemName = parts.slice(1).join(':').trim() || rawName;
+      }
+
+      allProducts.push({
+        id: 'item_' + index,
+        rawName,
+        groupName,
+        name: itemName,
+        pricePerStack: priceRaw,
+        stockStacks: isNaN(stockRaw) ? 999 : stockRaw,
+        category,
+        icon,
+        selectedUnit: 'stack',
+        selectedQty: 2
+      });
+    });
+
+    if (allProducts.length === 0) {
+      setStatusMessage('Таблица подключена, но товары не найдены. Проверьте столбцы: Название | Цена за стак | Наличие | Категория.', true);
+      return;
+    }
+
+    renderCategories();
+    renderProducts();
+  } catch (err) {
+    console.error('Ошибка загрузки таблицы:', err);
+    setStatusMessage(`Ошибка загрузки ассортимента: ${err.message}`, true);
+  }
+}
+
+function renderCategories() {
+  const container = document.getElementById('categoryFilters') || document.querySelector('.categories-bar');
+  if (!container) return;
+  const categories = ['Все', ...new Set(allProducts.map(p => p.category))];
+  container.innerHTML = categories.map(cat => `
+    <button class="cat-btn ${cat === activeCategory ? 'active' : ''}" onclick="selectCategory('${cat.replace(/'/g, "\\'")}')">
+      ${cat}
+    </button>
+  `).join('');
+}
+
+function selectCategory(cat) {
+  activeCategory = cat;
+  renderCategories();
+  renderProducts();
+}
+
+function calculateUnitPrice(pricePerStack, unit) {
+  const pricePerPiece = pricePerStack / 64;
+  return pricePerPiece * UNIT_MULTIPLIERS[unit];
 }
 
 function formatPrice(val) {
-    if (val === 0) return '0';
-    return Number(val.toFixed(2)).toString();
+  return Number.isInteger(val) ? val.toString() : val.toFixed(2).replace(/\.00$/, '');
 }
 
-function formatQuantityBreakdown(totalPcs) {
-    if (totalPcs <= 0) return '0 шт.';
-    const doubles = Math.floor(totalPcs / 3456);
-    const remAfterDoubles = totalPcs % 3456;
-    const stacks = Math.floor(remAfterDoubles / 64);
-    const pcs = remAfterDoubles % 64;
-
-    let parts = [];
-    if (doubles > 0) parts.push(`${doubles} дабл.`);
-    if (stacks > 0) parts.push(`${stacks} ст.`);
-    if (pcs > 0) parts.push(`${pcs} шт.`);
-    return parts.join(' + ');
+function changeCardUnit(productId, unit) {
+  const product = allProducts.find(p => p.id === productId);
+  if (!product) return;
+  product.selectedUnit = unit;
+  if (unit === 'stack') product.selectedQty = 2;
+  else product.selectedQty = 1;
+  renderProducts();
 }
 
-// Форматирование счёта в 10-ричной, 8-ричной, 16-ричной и т.д. (или просто точный вывод АР + стаки АР)
-function formatCurrency(arAmount) {
-    const rounded = Math.ceil(arAmount); // Округление в большую сторону до целых АР при оплате
-    if (rounded >= 64) {
-        const st = Math.floor(rounded / 64);
-        const rem = rounded % 64;
-        return rem > 0 ? `${rounded} АР (${st} ст. + ${rem} АР)` : `${rounded} АР (${st} ст.)`;
-    }
-    return `${rounded} АР`;
+function changeCardQty(productId, delta) {
+  const product = allProducts.find(p => p.id === productId);
+  if (!product) return;
+  product.selectedQty = Math.max(1, product.selectedQty + delta);
+  renderProducts();
 }
 
-// Получение списка уникальных категорий
-function getCategories() {
-    const cats = new Set(ITEMS.map(i => i.category));
-    return ['all', ...Array.from(cats)];
-}
+function renderProductCard(product) {
+  const unitPrice = calculateUnitPrice(product.pricePerStack, product.selectedUnit);
+  const totalPrice = unitPrice * product.selectedQty;
 
-// Рендер кнопок категорий
-function renderCategories() {
-    const container = document.getElementById('categoryTabs');
-    if (!container) return;
-    const cats = getCategories();
-    container.innerHTML = cats.map(cat => {
-        const label = cat === 'all' ? 'Все товары' : cat;
-        const active = state.category === cat ? 'active' : '';
-        return `<button class="cat-btn ${active}" onclick="setCategory('${cat}')">${label}</button>`;
-    }).join('');
-}
-
-function setCategory(cat) {
-    state.category = cat;
-    renderCategories();
-    renderCatalog();
-}
-
-function setSearch(val) {
-    state.search = val.trim().toLowerCase();
-    renderCatalog();
-}
-
-function toggleGroupButtons() {
-    state.hideGroupButtons = !state.hideGroupButtons;
-    const btn = document.getElementById('toggleGroupBtn');
-    if (btn) {
-        btn.classList.toggle('active', state.hideGroupButtons);
-        btn.textContent = state.hideGroupButtons ? 'Показать группы' : 'Скрыть группы';
-    }
-    renderCatalog();
-}
-
-// Переключение единицы измерения внутри карточки
-function setCardUnit(itemId, unit) {
-    state.cardUnits[itemId] = unit;
-    renderCatalog();
-}
-
-// Добавление в корзину (по умолчанию при первом клике добавляет 2 стака, если выбраны стаки, или 2 единицы выбранного типа)
-function addToCart(itemId, customAmount = null) {
-    const unit = state.cardUnits[itemId] || 'stack';
-    const mult = UNIT_MULTIPLIERS[unit];
-    const currentQty = state.cart[itemId] || 0;
-
-    // Если товара ещё нет в корзине и не передано точное число — добавляем 2 единицы (например, 2 стака)
-    const step = customAmount !== null ? customAmount : (currentQty === 0 ? 2 * mult : 1 * mult);
-
-    state.cart[itemId] = currentQty + step;
-    saveCart();
-    renderCatalog();
-    renderCart();
-}
-
-// Изменение количества в корзине на дельту в текущей единице карточки или в штуках
-function changeCartQty(itemId, deltaPcs) {
-    const currentQty = state.cart[itemId] || 0;
-    const nextQty = currentQty + deltaPcs;
-    if (nextQty <= 0) {
-        delete state.cart[itemId];
-    } else {
-        state.cart[itemId] = nextQty;
-    }
-    saveCart();
-    renderCatalog();
-    renderCart();
-}
-
-function removeFromCart(itemId) {
-    delete state.cart[itemId];
-    saveCart();
-    renderCatalog();
-    renderCart();
-}
-
-function clearCart() {
-    state.cart = {};
-    saveCart();
-    renderCatalog();
-    renderCart();
-}
-
-// Добавление всей группы (товары с общим префиксом до двоеточия)
-function addGroupToCart(groupPrefix) {
-    const matching = getFilteredItems().filter(item => item.name.startsWith(groupPrefix + ':'));
-    matching.forEach(item => {
-        const unit = state.cardUnits[item.id] || 'stack';
-        const mult = UNIT_MULTIPLIERS[unit];
-        const currentQty = state.cart[item.id] || 0;
-        state.cart[item.id] = currentQty + (currentQty === 0 ? 2 * mult : 1 * mult);
-    });
-    saveCart();
-    renderCatalog();
-    renderCart();
-}
-
-function getFilteredItems() {
-    return ITEMS.filter(item => {
-        const matchCat = state.category === 'all' || item.category === state.category;
-        const matchSearch = !state.search || item.name.toLowerCase().includes(state.search) || item.category.toLowerCase().includes(state.search);
-        return matchCat && matchSearch;
-    });
-}
-
-// Генерация HTML одной карточки товара
-function createItemCardHTML(item, displayName = null) {
-    const unit = state.cardUnits[item.id] || 'stack';
-    const mult = UNIT_MULTIPLIERS[unit];
-    const unitPrice = item.price * mult;
-    const inCartPcs = state.cart[item.id] || 0;
-    const title = displayName || item.name;
-
-    return `
-        <div class="item-card ${inCartPcs > 0 ? 'in-cart' : ''}">
-            <div class="item-header">
-                <img src="${item.icon}" alt="${item.name}" class="item-icon" loading="lazy" onerror="this.src='https://mc.nerothe.com/img/1.21.4/minecraft_barrier.png'">
-                <div class="item-info">
-                    <div class="item-name" title="${item.name}">${title}</div>
-                    <div class="item-price">${formatPrice(unitPrice)} АР <span>/ ${UNIT_LABELS[unit]}</span></div>
-                </div>
-            </div>
-
-            <div class="unit-switcher">
-                <button class="unit-btn ${unit === 'pcs' ? 'active' : ''}" onclick="setCardUnit('${item.id}', 'pcs')">шт.</button>
-                <button class="unit-btn ${unit === 'stack' ? 'active' : ''}" onclick="setCardUnit('${item.id}', 'stack')">стак</button>
-                <button class="unit-btn ${unit === 'double' ? 'active' : ''}" onclick="setCardUnit('${item.id}', 'double')">дабл</button>
-            </div>
-
-            <div class="item-actions">
-                ${inCartPcs === 0 ? `
-                    <button class="add-btn" onclick="addToCart('${item.id}')">
-                        +2 ${UNIT_LABELS[unit]} (${formatPrice(unitPrice * 2)} АР)
-                    </button>
-                ` : `
-                    <div class="qty-controls">
-                        <button class="qty-btn" onclick="changeCartQty('${item.id}', -${mult})">−</button>
-                        <div class="qty-display" title="${inCartPcs} шт.">
-                            ${formatQuantityBreakdown(inCartPcs)}
-                        </div>
-                        <button class="qty-btn" onclick="changeCartQty('${item.id}', ${mult})">+</button>
-                    </div>
-                `}
-            </div>
+  return `
+    <div class="product-card" data-id="${product.id}">
+      <div class="card-header">
+        <span class="card-icon">${product.icon}</span>
+        <span class="card-badge">${product.category}</span>
+      </div>
+      <div class="card-title">${product.name}</div>
+      <div class="card-stock">В наличии: ${product.stockStacks} стак.</div>
+      <div class="unit-switcher">
+        <button class="unit-btn ${product.selectedUnit === 'pcs' ? 'active' : ''}" onclick="changeCardUnit('${product.id}', 'pcs')">шт.</button>
+        <button class="unit-btn ${product.selectedUnit === 'stack' ? 'active' : ''}" onclick="changeCardUnit('${product.id}', 'stack')">стак</button>
+        <button class="unit-btn ${product.selectedUnit === 'double' ? 'active' : ''}" onclick="changeCardUnit('${product.id}', 'double')">дабл</button>
+      </div>
+      <div class="card-price">${formatPrice(totalPrice)} ар <small>(${formatPrice(unitPrice)} / ${UNIT_LABELS[product.selectedUnit]})</small></div>
+      <div class="card-actions">
+        <div class="qty-control">
+          <button class="qty-btn" onclick="changeCardQty('${product.id}', -1)">−</button>
+          <span class="qty-val">${product.selectedQty}</span>
+          <button class="qty-btn" onclick="changeCardQty('${product.id}', 1)">+</button>
         </div>
-    `;
+        <button class="add-cart-btn" onclick="addToCart('${product.id}')">В корзину</button>
+      </div>
+    </div>
+  `;
 }
 
-// Рендер каталога с автоматической группировкой по двоеточию
-function renderCatalog() {
-    const grid = document.getElementById('catalogGrid');
-    if (!grid) return;
+function renderProducts() {
+  const grid = document.getElementById('productsGrid') || document.getElementById('catalogGrid') || document.querySelector('.products-grid');
+  if (!grid) return;
 
-    const filtered = getFilteredItems();
-    if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty-state">Ничего не найдено по вашему запросу.</div>`;
-        return;
-    }
+  const filtered = allProducts.filter(p => {
+    const matchCat = activeCategory === 'Все' || p.category === activeCategory;
+    const matchSearch = !searchQuery || p.rawName.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchCat && matchSearch;
+  });
 
-    // Группируем элементы по префиксу до ':'
-    const groups = new Map();
-    const standalone = [];
+  if (filtered.length === 0) {
+    setStatusMessage('По вашему запросу ничего не найдено.');
+    return;
+  }
 
-    filtered.forEach(item => {
-        const colonIdx = item.name.indexOf(':');
-        if (colonIdx !== -1 && !state.hideGroupButtons) {
-            const prefix = item.name.slice(0, colonIdx).trim();
-            const subName = item.name.slice(colonIdx + 1).trim();
-            if (!groups.has(prefix)) {
-                groups.set(prefix, []);
-            }
-            groups.get(prefix).push({ item, subName });
-        } else {
-            standalone.push(item);
-        }
-    });
+  const groups = {};
+  const standalone = [];
 
-    let html = '';
-
-    // Сначала рендерим группы, у которых >= 2 товаров
-    groups.forEach((entries, prefix) => {
-        if (entries.length >= 2) {
-            html += `
-                <div class="item-group-block">
-                    <div class="group-header">
-                        <span class="group-title">${prefix} (${entries.length})</span>
-                        <button class="group-add-all-btn" onclick="addGroupToCart('${prefix}')">+ Добавить всю группу</button>
-                    </div>
-                    <div class="group-grid">
-                        ${entries.map(e => createItemCardHTML(e.item, e.subName)).join('')}
-                    </div>
-                </div>
-            `;
-        } else {
-            // Если в группе только 1 элемент, выводим как обычную карточку
-            standalone.push(entries[0].item);
-        }
-    });
-
-    if (standalone.length > 0) {
-        html += `<div class="standalone-grid">${standalone.map(item => createItemCardHTML(item)).join('')}</div>`;
-    }
-
-    grid.innerHTML = html;
-}
-
-// Применение промокода
-function applyPromo() {
-    const input = document.getElementById('promoInput');
-    const msg = document.getElementById('promoMsg');
-    if (!input) return;
-
-    const code = input.value.trim().toUpperCase();
-    const promos = {
-        'ROME10': 10,
-        'DREAM15': 15,
-        'VIP20': 20
-    };
-
-    if (promos[code]) {
-        state.promoCode = code;
-        state.discountPercent = promos[code];
-        if (msg) {
-            msg.textContent = `Промокод ${code} активирован: скидка ${promos[code]}%`;
-            msg.className = 'promo-msg success';
-        }
-    } else if (code === '') {
-        state.promoCode = '';
-        state.discountPercent = 0;
-        if (msg) msg.textContent = '';
+  filtered.forEach(p => {
+    if (p.groupName) {
+      if (!groups[p.groupName]) groups[p.groupName] = [];
+      groups[p.groupName].push(p);
     } else {
-        state.promoCode = '';
-        state.discountPercent = 0;
-        if (msg) {
-            msg.textContent = 'Неверный промокод';
-            msg.className = 'promo-msg error';
-        }
+      standalone.push(p);
     }
-    renderCart();
+  });
+
+  let html = '';
+
+  Object.keys(groups).forEach(groupTitle => {
+    const items = groups[groupTitle];
+    html += `
+      <div class="group-section" style="grid-column: 1 / -1; margin-top: 12px;">
+        <div class="group-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 8px 12px; background: rgba(255, 184, 77, 0.08); border-left: 3px solid #ffb84d; border-radius: 6px;">
+          <span style="font-weight: 600; color: #ffb84d; font-size: 16px;">${groupTitle} (${items.length})</span>
+          <button class="group-add-btn" onclick="addGroupToCart('${groupTitle.replace(/'/g, "\\'")}')" style="background: #ffb84d; color: #161326; border: none; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer;">
+            + Всю группу в корзину
+          </button>
+        </div>
+        <div class="group-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px;">
+          ${items.map(renderProductCard).join('')}
+        </div>
+      </div>
+    `;
+  });
+
+  html += standalone.map(renderProductCard).join('');
+  grid.innerHTML = html;
 }
 
-// Рендер корзины и расчёт итоговой суммы
+function addToCart(productId) {
+  const product = allProducts.find(p => p.id === productId);
+  if (!product) return;
+
+  const existing = cart.find(c => c.id === product.id && c.unit === product.selectedUnit);
+  if (existing) {
+    existing.qty += product.selectedQty;
+  } else {
+    cart.push({
+      id: product.id,
+      rawName: product.rawName,
+      pricePerStack: product.pricePerStack,
+      unit: product.selectedUnit,
+      qty: product.selectedQty
+    });
+  }
+  updateCartBadge();
+  renderCart();
+}
+
+function addGroupToCart(groupTitle) {
+  const items = allProducts.filter(p => p.groupName === groupTitle && (activeCategory === 'Все' || p.category === activeCategory));
+  items.forEach(p => addToCart(p.id));
+}
+
+function updateCartBadge() {
+  const countEl = document.getElementById('cartCount') || document.querySelector('.cart-count');
+  const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+  if (countEl) countEl.textContent = totalItems;
+}
+
+function changeCartItemQty(index, delta) {
+  if (!cart[index]) return;
+  cart[index].qty += delta;
+  if (cart[index].qty <= 0) {
+    cart.splice(index, 1);
+  }
+  updateCartBadge();
+  renderCart();
+}
+
+function applyPromoCode() {
+  const input = document.getElementById('promoInput');
+  if (!input) return;
+  const code = input.value.trim().toUpperCase();
+  if (PROMO_CODES[code]) {
+    appliedPromo = { code, discount: PROMO_CODES[code] };
+  } else {
+    appliedPromo = null;
+  }
+  renderCart();
+}
+
 function renderCart() {
-    const listEl = document.getElementById('cartItemsList');
-    const subtotalEl = document.getElementById('cartSubtotal');
-    const discountEl = document.getElementById('cartDiscount');
-    const totalEl = document.getElementById('cartTotal');
-    const countBadge = document.getElementById('cartBadge');
+  const listEl = document.getElementById('cartItemsList') || document.getElementById('cartItems');
+  const totalEl = document.getElementById('cartTotalPrice') || document.getElementById('cartTotal');
+  if (!listEl) return;
 
-    const cartEntries = Object.entries(state.cart).filter(([_, qty]) => qty > 0);
-    if (countBadge) {
-        countBadge.textContent = cartEntries.length;
-    }
+  if (cart.length === 0) {
+    listEl.innerHTML = '<div style="text-align:center; padding:24px; color:#9e98bd;">Корзина пуста</div>';
+    if (totalEl) totalEl.textContent = '0 ар';
+    return;
+  }
 
-    if (!listEl) return;
+  let subtotal = 0;
+  listEl.innerHTML = cart.map((item, idx) => {
+    const unitPrice = calculateUnitPrice(item.pricePerStack, item.unit);
+    const lineTotal = unitPrice * item.qty;
+    subtotal += lineTotal;
+    return `
+      <div class="cart-row" style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.08);">
+        <div>
+          <div style="font-weight:600;">${item.rawName}</div>
+          <div style="font-size:12px; color:#a6a0c4;">${item.qty} ${UNIT_LABELS[item.unit]} × ${formatPrice(unitPrice)} ар</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button onclick="changeCartItemQty(${idx}, -1)" style="width:26px; height:26px; border-radius:6px; border:none; background:#2d2747; color:#fff; cursor:pointer;">−</button>
+          <span>${item.qty}</span>
+          <button onclick="changeCartItemQty(${idx}, 1)" style="width:26px; height:26px; border-radius:6px; border:none; background:#2d2747; color:#fff; cursor:pointer;">+</button>
+          <span style="min-width:65px; text-align:right; font-weight:600; color:#ffb84d;">${formatPrice(lineTotal)} ар</span>
+        </div>
+      </div>
+    `;
+  }).join('');
 
-    if (cartEntries.length === 0) {
-        listEl.innerHTML = `<div class="cart-empty">Корзина пуста. Выберите ресурсы из каталога!</div>`;
-        if (subtotalEl) subtotalEl.textContent = '0 АР';
-        if (discountEl) discountEl.textContent = '0 АР';
-        if (totalEl) totalEl.textContent = '0 АР';
-        return;
-    }
-
-    let subtotal = 0;
-    listEl.innerHTML = cartEntries.map(([itemId, qtyPcs]) => {
-        const item = ITEMS.find(i => i.id === itemId);
-        if (!item) return '';
-        const itemTotal = item.price * qtyPcs;
-        subtotal += itemTotal;
-        const unit = state.cardUnits[item.id] || 'stack';
-        const step = UNIT_MULTIPLIERS[unit];
-
-        return `
-            <div class="cart-row">
-                <img src="${item.icon}" alt="${item.name}" class="cart-row-icon">
-                <div class="cart-row-info">
-                    <div class="cart-row-name">${item.name}</div>
-                    <div class="cart-row-sub">${formatQuantityBreakdown(qtyPcs)} (${qtyPcs} шт.)</div>
-                </div>
-                <div class="cart-row-controls">
-                    <button class="mini-btn" onclick="changeCartQty('${item.id}', -${step})">−</button>
-                    <button class="mini-btn" onclick="changeCartQty('${item.id}', ${step})">+</button>
-                </div>
-                <div class="cart-row-price">${formatPrice(itemTotal)} АР</div>
-                <button class="remove-btn" onclick="removeFromCart('${item.id}')" title="Удалить">✕</button>
-            </div>
-        `;
-    }).join('');
-
-    const discountAmount = subtotal * (state.discountPercent / 100);
-    const finalSum = subtotal - discountAmount;
-
-    if (subtotalEl) subtotalEl.textContent = `${formatPrice(subtotal)} АР`;
-    if (discountEl) discountEl.textContent = discountAmount > 0 ? `-${formatPrice(discountAmount)} АР (${state.discountPercent}%)` : '0 АР';
-    if (totalEl) totalEl.textContent = formatCurrency(finalSum);
+  let finalTotal = subtotal;
+  if (appliedPromo) {
+    finalTotal = subtotal * (1 - appliedPromo.discount);
+  }
+  if (totalEl) {
+    totalEl.textContent = appliedPromo
+      ? `${formatPrice(finalTotal)} ар (скидка ${appliedPromo.discount * 100}%)`
+      : `${formatPrice(finalTotal)} ар`;
+  }
 }
 
-// Копирование текста заказа в буфер обмена
 function copyOrderText() {
-    const cartEntries = Object.entries(state.cart).filter(([_, qty]) => qty > 0);
-    if (cartEntries.length === 0) {
-        alert('Корзина пуста!');
-        return;
-    }
-
-    const nickInput = document.getElementById('playerNick');
-    const coordsInput = document.getElementById('deliveryCoords');
-    const nick = nickInput && nickInput.value.trim() ? nickInput.value.trim() : 'Не указан';
-    const coords = coordsInput && coordsInput.value.trim() ? coordsInput.value.trim() : 'Самовывоз / Спавн';
-
-    let subtotal = 0;
-    const lines = cartEntries.map(([itemId, qtyPcs], idx) => {
-        const item = ITEMS.find(i => i.id === itemId);
-        const cost = item.price * qtyPcs;
-        subtotal += cost;
-        return `${idx + 1}. ${item.name} — ${formatQuantityBreakdown(qtyPcs)} (${qtyPcs} шт.) = ${formatPrice(cost)} АР`;
-    });
-
-    const discountAmount = subtotal * (state.discountPercent / 100);
-    const finalTotal = Math.ceil(subtotal - discountAmount);
-
-    let report = `🏛 ЗАКАЗ В МАГАЗИНЕ «РИМСКАЯ МЕЧТА»\n`;
-    report += `👤 Никнейм: ${nick}\n`;
-    report += `📍 Доставка: ${coords}\n`;
-    report += `-------------------------\n`;
-    report += lines.join('\n') + '\n';
-    report += `-------------------------\n`;
-    if (state.discountPercent > 0) {
-        report += `🎟 Промокод: ${state.promoCode} (-${state.discountPercent}%)\n`;
-    }
-    report += `💎 ИТОГО К ОПЛАТЕ: ${formatCurrency(finalTotal)}`;
-
-    navigator.clipboard.writeText(report).then(() => {
-        const btn = document.getElementById('copyOrderBtn');
-        if (btn) {
-            const orig = btn.textContent;
-            btn.textContent = '✅ Заказ скопирован!';
-            setTimeout(() => { btn.textContent = orig; }, 2000);
-        }
-    }).catch(() => {
-        alert(report);
-    });
+  if (cart.length === 0) return;
+  let subtotal = 0;
+  const lines = cart.map(item => {
+    const unitPrice = calculateUnitPrice(item.pricePerStack, item.unit);
+    const lineTotal = unitPrice * item.qty;
+    subtotal += lineTotal;
+    return `• ${item.rawName} — ${item.qty} ${UNIT_LABELS[item.unit]} (${formatPrice(lineTotal)} ар)`;
+  });
+  const finalTotal = appliedPromo ? subtotal * (1 - appliedPromo.discount) : subtotal;
+  const text = `Заказ в магазине «Римская Мечта»:\n${lines.join('\n')}\nИтого: ${formatPrice(finalTotal)} ар`;
+  navigator.clipboard.writeText(text);
+  alert('Текст заказа скопирован в буфер обмена!');
 }
 
-// Переключение мобильной корзины
-function toggleMobileCart() {
-    const sidebar = document.getElementById('cartSidebar');
-    if (sidebar) {
-        sidebar.classList.toggle('open');
-    }
-}
-
-// Инициализация при загрузке страницы
 document.addEventListener('DOMContentLoaded', () => {
-    renderCategories();
-    renderCatalog();
-    renderCart();
+  const searchInput = document.getElementById('searchInput');
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderProducts();
+    });
+  }
+
+  const refreshBtn = document.getElementById('refreshBtn') || document.querySelector('.refresh-btn');
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', loadProducts);
+  }
+
+  loadProducts();
 });
 </script>
 </body>
