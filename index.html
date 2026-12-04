@@ -668,17 +668,7 @@ function getItemIconSVG(name, groupName) {
 
   return getGroupIconSVG(groupName || name);
 }
-const PROMOCODES = {
-  "ROME10": 10,
-  "START": 5,
-  "VIP20": 20
-};
 
-let allItems = [];
-let cart = JSON.parse(localStorage.getItem("rome_cart_v4") || "[]");
-let activePromo = null;
-let cardState = {};
-let openGroups = {};
 
 function parseCSV(text) {
   const rows = [];
