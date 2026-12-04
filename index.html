@@ -740,10 +740,17 @@ function handleTexError(img) {
     img.style.display = "none";
     if (img.nextElementSibling) img.nextElementSibling.style.display = "block";
   }
-}
-
 function getItemIconSVG(rawName, groupName, isGroup) {
-  const candidates = getTextureCandidates(rawName, isGroup);
+  const baseCandidates = getTextureCandidates(rawName, isGroup);
+  const candidates = [];
+  baseCandidates.forEach(file => {
+    candidates.push(file);
+    if (!file.includes("/")) {
+      candidates.push("block/" + file);
+      candidates.push("item/" + file);
+    }
+  });
+
   const fallbackSvg = `<svg viewBox="0 0 16 16" style="display:${candidates.length ? "none" : "block"};width:100%;height:100%"><rect x="2" y="2" width="12" height="12" rx="2" fill="#9b72cf"/><rect x="4" y="4" width="4" height="4" fill="#cbb2eb"/></svg>`;
   if (candidates.length === 0) return fallbackSvg;
 
