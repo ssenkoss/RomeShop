@@ -41,7 +41,8 @@ header{background:var(--hdr);border-bottom:1px solid var(--brd);padding:14px 24p
 .p-card:hover{border-color:var(--acc)}
 .p-card.open{border-color:var(--acc);transform:translateY(-4px);box-shadow:0 10px 24px rgba(0,0,0,.35)}
 [data-anim="slow"] .p-card.open{animation:cardShake .48s cubic-bezier(.36,.07,.19,.97) both}
-.p-top{padding:24px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.p-top{padding:24px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;position:relative}
+.p-badge{position:absolute;top:10px;right:10px;background:var(--bg);border:1px solid var(--brd);color:var(--mut);font-size:.72rem;font-weight:700;padding:2px 7px;border-radius:99px}
 .p-icon svg{width:46px;height:46px;display:block;transition:transform var(--t)}
 .p-card:hover .p-icon svg{transform:scale(1.08)}
 .p-name{font-weight:700;font-size:.98rem;line-height:1.25}
@@ -50,6 +51,14 @@ header{background:var(--hdr);border-bottom:1px solid var(--brd);padding:14px 24p
 .p-drawer-inner{overflow:hidden}
 .p-drawer-content{padding:12px 14px 14px;border-top:1px solid var(--brd);background:var(--bg);display:flex;flex-direction:column;gap:10px;opacity:0;transform:translateY(-8px);transition:opacity var(--t),transform var(--t)}
 .p-card.open .p-drawer-content{opacity:1;transform:translateY(0)}
+.color-palette{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding-bottom:4px;border-bottom:1px dashed var(--brd)}
+.c-dot{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;transition:transform .12s,box-shadow .15s;flex-shrink:0}
+.c-dot:hover{transform:scale(1.15)}
+.c-dot.active{border-color:var(--acc);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--acc);transform:scale(1.12)}
+.lvl-palette{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding-bottom:6px;border-bottom:1px dashed var(--brd)}
+.lvl-btn{min-width:28px;height:26px;padding:0 7px;border-radius:6px;border:1px solid var(--brd);background:var(--card);color:var(--txt);font-size:.78rem;font-weight:700;cursor:pointer;transition:transform .1s,background .15s,border-color .15s}
+.lvl-btn:hover{border-color:var(--acc);color:var(--acc)}
+.lvl-btn.active{background:var(--acc);color:var(--acc-txt);border-color:var(--acc)}
 .p-meta{display:flex;justify-content:space-between;align-items:center;font-size:.86rem}
 .price{font-weight:800;color:var(--acc);font-size:.98rem}
 .qty-txt{color:var(--mut);font-size:.82rem}
@@ -167,9 +176,7 @@ th{color:var(--mut);font-size:.78rem;text-transform:uppercase}
     </div>
 </div>
 
-<div class="toast" id="toast"></div>
-
-<script>
+<div class="toast" id="toast"></div><script>
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRmk_APF1n34WRVz7PIr7wVSwkt0EyWAso-fhFf_IGS09MKpzl_CRK1i4I7SdADdON_KGKA5KaFFe_W/pub?gid=758007461&single=true&output=csv";
 const SUGGESTIONS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby87PwQh_tNiRznQPdb-WCmp4xPYWdUZjM3ftyUKG3wlFJ9ivrtGwxddINsyrCdTX2u/exec";
 
@@ -219,6 +226,46 @@ const CLASS_MAP = {
     "зел": "potion", "алхим": "potion", "растен": "plant", "природ": "plant"
 };
 
+const COLOR_DEFS = [
+    { key: "white", re: /бел(ый|ая|ое|ые|ого|ому|ым|ом|ой|ую)?/i, hex: "#f8f9fa", label: "Белый", rank: 0 },
+    { key: "lgray", re: /светло[-\s]?сер(ый|ая|ое|ые|ого)?/i, hex: "#b2bec3", label: "Светло-серый", rank: 1 },
+    { key: "gray", re: /сер(ый|ая|ое|ые|ого)?/i, hex: "#636e72", label: "Серый", rank: 2 },
+    { key: "black", re: /ч[её]рн(ый|ая|ое|ые|ого)?/i, hex: "#2d3436", label: "Чёрный", rank: 3 },
+    { key: "brown", re: /коричнев(ый|ая|ое|ые|ого)?/i, hex: "#795548", label: "Коричневый", rank: 4 },
+    { key: "red", re: /красн(ый|ая|ое|ые|ого)?/i, hex: "#d63031", label: "Красный", rank: 5 },
+    { key: "orange", re: /оранжев(ый|ая|ое|ые|ого)?/i, hex: "#e17055", label: "Оранжевый", rank: 6 },
+    { key: "yellow", re: /ж[её]лт(ый|ая|ое|ые|ого)?/i, hex: "#fdcb6e", label: "Жёлтый", rank: 7 },
+    { key: "lime", re: /лаймов(ый|ая|ое|ые|ого)?|салатов(ый|ая|ое|ые)?/i, hex: "#7bed9f", label: "Лаймовый", rank: 8 },
+    { key: "green", re: /зел[её]н(ый|ая|ое|ые|ого)?/i, hex: "#2ecc71", label: "Зелёный", rank: 9 },
+    { key: "cyan", re: /бирюзов(ый|ая|ое|ые|ого)?/i, hex: "#00cec9", label: "Бирюзовый", rank: 10 },
+    { key: "lblue", re: /голуб(ой|ая|ое|ые|ого)?|светло[-\s]?син(ий|яя|ее|ие)?/i, hex: "#74b9ff", label: "Голубой", rank: 11 },
+    { key: "blue", re: /син(ий|яя|ее|ие|его)?/i, hex: "#0984e3", label: "Синий", rank: 12 },
+    { key: "purple", re: /фиолетов(ый|ая|ое|ые|ого)?/i, hex: "#6c5ce7", label: "Фиолетовый", rank: 13 },
+    { key: "magenta", re: /пурпурн(ый|ая|ое|ые|ого)?|сиренев(ый|ая|ое|ые)?/i, hex: "#e056fd", label: "Пурпурный", rank: 14 },
+    { key: "pink", re: /розов(ый|ая|ое|ые|ого)?/i, hex: "#ff79a8", label: "Розовый", rank: 15 }
+];
+
+const ROMAN_LEVELS = { "I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX": 9, "X": 10 };
+const NUM_TO_ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+
+function shadeHex(hex, pct) {
+    const num = parseInt(hex.replace("#", ""), 16);
+    const r = Math.min(255, Math.max(0, (num >> 16) + pct));
+    const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + pct));
+    const b = Math.min(255, Math.max(0, (num & 0x0000FF) + pct));
+    return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+}
+
+function getItemIcon(it) {
+    if (it.colorHex && ["wool", "concrete", "terracotta", "glass", "shulker"].includes(it.icon)) {
+        if (it.icon === "glass") {
+            return cube(it.colorHex + "77", it.colorHex + "55", it.colorHex + "44", `<path d="M10 9l4 2.5M8 15l3 2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`);
+        }
+        return cube(it.colorHex, shadeHex(it.colorHex, -28), shadeHex(it.colorHex, -52));
+    }
+    return ICONS[it.icon] || ICONS.stone;
+}
+
 function resolveIcon(classStr, nameStr) {
     const c = (classStr || "").toLowerCase();
     for (const key in CLASS_MAP) {
@@ -232,19 +279,45 @@ function resolveIcon(classStr, nameStr) {
     return "stone";
 }
 
+function parseColorMeta(name) {
+    for (const c of COLOR_DEFS) {
+        if (c.re.test(name)) {
+            const base = name.replace(c.re, "").replace(/\s+/g, " ").trim();
+            if (base.length >= 2) {
+                return { baseName: base.charAt(0).toUpperCase() + base.slice(1), color: c };
+            }
+        }
+    }
+    return null;
+}
+
+function parseBookMeta(name, icon) {
+    const isBook = icon === "book" || /книг|зачар/i.test(name);
+    if (!isBook) return null;
+    const m = name.match(/^(.*?)\s+(I{1,3}|IV|V|VI{0,3}|IX|X|[1-9]|10)\s*$/i);
+    if (!m) return null;
+    const base = m[1].trim();
+    const rawLvl = m[2].toUpperCase();
+    const num = ROMAN_LEVELS[rawLvl] || parseInt(rawLvl, 10);
+    if (!num || base.length < 2) return null;
+    return { baseName: base, levelNum: num, levelLabel: NUM_TO_ROMAN[num] || String(num) };
+}
+
 const fallbackItems = [
     { id: "1", name: "Кварцевый блок", qty: 12, qUnit: "стаков", price: 8, pUnit: "стак", icon: "quartz" },
-    { id: "2", name: "Гладкий камень", qty: 2, qUnit: "даблов", price: 3, pUnit: "стак", icon: "stone" },
-    { id: "3", name: "Белый бетон", qty: 5, qUnit: "стаков", price: 4, pUnit: "стак", icon: "concrete" },
-    { id: "4", name: "Морской фонарь", qty: 3, qUnit: "стаков", price: 16, pUnit: "стак", icon: "lamp" },
-    { id: "5", name: "Шалкеровый ящик", qty: 10, qUnit: "стаков", price: 2, pUnit: "шт", icon: "shulker" },
-    { id: "6", name: "Золотая морковь", qty: 9, qUnit: "стаков", price: 2, pUnit: "стак", icon: "food" }
+    { id: "2", name: "Белый бетон", qty: 5, qUnit: "стаков", price: 4, pUnit: "стак", icon: "concrete" },
+    { id: "3", name: "Красный бетон", qty: 3, qUnit: "стаков", price: 4, pUnit: "стак", icon: "concrete" },
+    { id: "4", name: "Синий бетон", qty: 4, qUnit: "стаков", price: 4, pUnit: "стак", icon: "concrete" },
+    { id: "5", name: "Книга: Защита III", qty: 4, qUnit: "шт", price: 6, pUnit: "шт", icon: "book" },
+    { id: "6", name: "Книга: Защита IV", qty: 6, qUnit: "шт", price: 12, pUnit: "шт", icon: "book" },
+    { id: "7", name: "Книга: Защита V", qty: 2, qUnit: "шт", price: 24, pUnit: "шт", icon: "book" }
 ];
 
 let items = [...fallbackItems];
 let cart = JSON.parse(localStorage.getItem("rm_cart_np5") || "[]");
 let sugs = JSON.parse(localStorage.getItem("rm_sug_np5") || "[]");
-let openCardId = null;
+let openGroupKey = null;
+let selectedVariant = {};
 
 function showToast(msg) {
     const t = document.getElementById("toast");
@@ -293,7 +366,7 @@ async function loadFromSheet(manual = false) {
             const r = rows[i];
             if (!r[0]) continue;
             const qUnitRaw = (r[2] || "стаков").toLowerCase();
-            const qUnit = qUnitRaw.includes("дабл") ? "даблов" : qUnitRaw.includes("сет") ? "сетов" : "стаков";
+            const qUnit = qUnitRaw.includes("дабл") ? "даблов" : qUnitRaw.includes("сет") ? "сетов" : qUnitRaw.includes("шт") ? "шт" : "стаков";
             const pUnitRaw = (r[4] || "стак").toLowerCase();
             const pUnit = pUnitRaw.includes("шт") ? "шт" : "стак";
             const clsRaw = r[5] || "";
@@ -350,30 +423,100 @@ function getCartQty(id) {
     return ex ? ex.amount : 0;
 }
 
+function buildGroups() {
+    const groups = [];
+    const map = new Map();
+
+    items.forEach(raw => {
+        const cMeta = parseColorMeta(raw.name);
+        const bMeta = !cMeta ? parseBookMeta(raw.name, raw.icon) : null;
+
+        if (cMeta) {
+            const gKey = "color_" + cMeta.baseName.toLowerCase();
+            const item = { ...raw, colorHex: cMeta.color.hex, colorLabel: cMeta.color.label, rank: cMeta.color.rank };
+            if (!map.has(gKey)) {
+                const g = { key: gKey, kind: "color", title: cMeta.baseName, variants: [] };
+                map.set(gKey, g);
+                groups.push(g);
+            }
+            map.get(gKey).variants.push(item);
+        } else if (bMeta) {
+            const gKey = "book_" + bMeta.baseName.toLowerCase();
+            const item = { ...raw, levelNum: bMeta.levelNum, levelLabel: bMeta.levelLabel };
+            if (!map.has(gKey)) {
+                const g = { key: gKey, kind: "book", title: bMeta.baseName, variants: [] };
+                map.set(gKey, g);
+                groups.push(g);
+            }
+            map.get(gKey).variants.push(item);
+        } else {
+            groups.push({ key: "single_" + raw.id, kind: "single", title: raw.name, variants: [{ ...raw }] });
+        }
+    });
+
+    groups.forEach(g => {
+        if (g.kind === "color") {
+            g.variants.sort((a, b) => a.rank - b.rank);
+        } else if (g.kind === "book") {
+            g.variants.sort((a, b) => a.levelNum - b.levelNum);
+        }
+    });
+
+    return groups;
+}
+
 function renderCatalog() {
     const grid = document.getElementById("catGrid");
-    grid.innerHTML = items.map(it => {
-        const isOpen = openCardId === it.id;
-        const inCart = getCartQty(it.id);
-        return `<div class="p-card ${isOpen ? "open" : ""}" data-id="${it.id}">
+    const groups = buildGroups();
+
+    grid.innerHTML = groups.map(g => {
+        const isOpen = openGroupKey === g.key;
+        let curId = selectedVariant[g.key];
+        let activeItem = g.variants.find(v => v.id === curId);
+        if (!activeItem) {
+            activeItem = g.kind === "book" ? g.variants[g.variants.length - 1] : g.variants[0];
+            selectedVariant[g.key] = activeItem.id;
+        }
+        const inCart = getCartQty(activeItem.id);
+
+        let variantUI = "";
+        if (g.variants.length > 1) {
+            if (g.kind === "color") {
+                variantUI = `<div class="var-row">${g.variants.map(v =>
+                    `<button type="button" class="c-dot ${v.id === activeItem.id ? "active" : ""}" style="background:${v.colorHex}" title="${v.colorLabel}" data-gkey="${g.key}" data-vid="${v.id}"></button>`
+                ).join("")}</div>`;
+            } else if (g.kind === "book") {
+                variantUI = `<div class="var-row">${g.variants.map(v =>
+                    `<button type="button" class="lvl-pill ${v.id === activeItem.id ? "active" : ""}" title="${v.name}" data-gkey="${g.key}" data-vid="${v.id}">${v.levelLabel}</button>`
+                ).join("")}</div>`;
+            }
+        }
+
+        const badge = g.variants.length > 1
+            ? `<div class="p-sub">${g.kind === "color" ? `${g.variants.length} цв.` : `${g.variants.length} ур.`}</div>`
+            : "";
+
+        return `<div class="p-card ${isOpen ? "open" : ""}" data-gkey="${g.key}">
             <div class="p-top">
-                <div class="p-icon">${ICONS[it.icon] || ICONS.stone}</div>
-                <div class="p-name">${it.name}</div>
+                <div class="p-icon">${getItemIcon(activeItem)}</div>
+                <div class="p-name">${activeItem.name}</div>
+                ${badge}
             </div>
             <div class="p-drawer">
                 <div class="p-drawer-inner">
                     <div class="p-drawer-content">
+                        ${variantUI}
                         <div class="p-meta">
-                            <span class="price">${it.price} АР / ${it.pUnit === "шт" ? "шт." : "ст."}</span>
-                            <span class="qty-txt">${formatQty(it)}</span>
+                            <span class="price">${activeItem.price} АР / ${activeItem.pUnit === "шт" ? "шт." : "ст."}</span>
+                            <span class="qty-txt">${formatQty(activeItem)}</span>
                         </div>
-                        <div class="card-actions ${inCart > 0 ? "active" : ""}" id="act-${it.id}">
+                        <div class="card-actions ${inCart > 0 ? "active" : ""}" id="act-${activeItem.id}">
                             <div class="stepper">
-                                <button class="st-btn" data-step="-1" data-id="${it.id}">−</button>
-                                <span class="st-val" id="pick-${it.id}">${inCart || 1}</span>
-                                <button class="st-btn" data-step="1" data-id="${it.id}">+</button>
+                                <button class="st-btn" data-step="-1" data-id="${activeItem.id}">−</button>
+                                <span class="st-val" id="pick-${activeItem.id}">${inCart || 1}</span>
+                                <button class="st-btn" data-step="1" data-id="${activeItem.id}">+</button>
                             </div>
-                            <button class="add-btn" data-add-id="${it.id}">${inCart > 0 ? "В корзине" : "+ В корзину"}</button>
+                            <button class="add-btn" data-add-id="${activeItem.id}">${inCart > 0 ? "В корзине" : "+ В корзину"}</button>
                         </div>
                     </div>
                 </div>
@@ -433,10 +576,12 @@ function renderCart() {
     document.getElementById("cartBody").innerHTML = cart.map((c, idx) => {
         const it = items.find(x => x.id === c.id);
         if (!it) return "";
+        const cMeta = parseColorMeta(it.name);
+        const enriched = cMeta ? { ...it, colorHex: cMeta.color.hex } : it;
         const sum = calcLine(it, c.amount, c.unit);
         total += sum;
         return `<tr>
-            <td><div style="display:flex;align-items:center;gap:8px"><span style="width:24px;height:24px;display:inline-block">${ICONS[it.icon] || ICONS.stone}</span><strong>${it.name}</strong></div></td>
+            <td><div style="display:flex;align-items:center;gap:8px"><span style="width:24px;height:24px;display:inline-block">${getItemIcon(enriched)}</span><strong>${it.name}</strong></div></td>
             <td>${it.price} АР / ${it.pUnit === "шт" ? "шт." : "ст."}</td>
             <td><div class="cart-controls">
                 <div class="num-box" style="width:95px">
@@ -487,30 +632,32 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("refreshBtn").addEventListener("click", () => loadFromSheet(true));
 
     document.getElementById("catGrid").addEventListener("click", e => {
+        const varBtn = e.target.closest("[data-vid]");
+        if (varBtn) {
+            e.stopPropagation();
+            selectedVariant[varBtn.dataset.gkey] = varBtn.dataset.vid;
+            renderCatalog();
+            return;
+        }
         const stepBtn = e.target.closest("[data-step]");
         if (stepBtn) {
             e.stopPropagation();
-            const id = stepBtn.dataset.id;
-            const delta = parseInt(stepBtn.dataset.step);
-            updateCartItem(id, delta);
+            updateCartItem(stepBtn.dataset.id, parseInt(stepBtn.dataset.step));
             return;
         }
         const addBtn = e.target.closest("[data-add-id]");
         if (addBtn) {
             e.stopPropagation();
             const id = addBtn.dataset.addId;
-            if (getCartQty(id) === 0) {
-                updateCartItem(id, 1);
-            } else {
-                switchTab("cart");
-            }
+            if (getCartQty(id) === 0) updateCartItem(id, 1);
+            else switchTab("cart");
             return;
         }
         if (e.target.closest(".p-drawer")) return;
         const card = e.target.closest(".p-card");
         if (card) {
-            const id = card.dataset.id;
-            openCardId = (openCardId === id) ? null : id;
+            const gk = card.dataset.gkey;
+            openGroupKey = (openGroupKey === gk) ? null : gk;
             renderCatalog();
         }
     });
