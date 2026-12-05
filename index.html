@@ -703,7 +703,7 @@ function getTextureCandidates(rawName, groupName, isGroup) {
   if (n.includes("морск") && n.includes("фонар")) list.push("sea_lantern.png");
   return list;
 }
-    function getItemIconSVG(rawName, groupName, isGroup) {
+  function getItemIconSVG(rawName, groupName, isGroup) {
   const baseCandidates = getTextureCandidates(rawName, groupName, isGroup);
   const fallbackSvg = `<svg viewBox="0 0 16 16" style="width:100%;height:100%"><rect x="2" y="2" width="12" height="12" rx="2" fill="#9b72cf"/><rect x="4" y="4" width="4" height="4" fill="#cbb2eb"/></svg>`;
   if (REPO_FILES) {
@@ -932,120 +932,9 @@ function populateClassFilter() {
   if (classes.includes(current)) select.value = current;
 }
 
-function getFilteredItemsByGroup(groupName) {
-  const searchInput = document.getElementById("search-input");
-  const classSelect = document.getElementById("class-filter");
-  const query = (searchInput ? searchInput.value : "").toLowerCase().trim();
-  const selectedClass = classSelect ? classSelect.value : "";
-
-  return allItems.filter(item => {
-    if (item.group !== groupName) return false;
-    const matchText = !query || item.name.toLowerCase().includes(query) || item.group.toLowerCase().includes(query);
-    const matchClass = !selectedClass || item.itemClass === selectedClass;
-    return matchText && matchClass;
-  });
-}
-
-function renderCardHtml(item) {
-  const st = initCardState(item);
-  const priceText = calcDisplayPrice(item, st.unit);
-  const inCart = cart.find(c => c.id === item.id);
-  const lotBadge = (item.stepQty > 1 || item.stepUnit !== "stack")
-    ? `<span class="lot-badge">Партия: ${item.stepQty} ${unitLabel(item.stepUnit)}</span>`
-    : "";
-  const itemSvg = getItemIconSVG(item.name, item.group, false);
-
-  return `
-    <div class="p-card" data-item-id="${escapeHtml(item.id)}">
-      <div class="p-top">
-        <div class="p-badges">
-          <span class="p-class">${escapeHtml(item.itemClass)}</span>
-          ${lotBadge}
-        </div>
-        <div class="p-name-row">
-          <div class="p-name">${escapeHtml(item.name)}</div>
-          ${itemSvg ? `<div class="p-icon">${itemSvg}</div>` : ""}
-        </div>
-        <div class="p-price ${item.hasPrice ? "" : "no-price"}">
-          ${priceText}${inCart ? ` · В корзине: ${formatQty(inCart.pieces)}` : ""}
-        </div>
-      </div>
-
-      <div class="unit-switch">
-        <button type="button" class="unit-btn ${st.unit === "pcs" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'pcs', event)">шт.</button>
-        <button type="button" class="unit-btn ${st.unit === "stack" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'stack', event)">стак</button>
-        <button type="button" class="unit-btn ${st.unit === "double" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'double', event)">дабл</button>
-      </div>
-
-      <div class="p-actions">
-        <div class="qty-box">
-          <button type="button" class="qty-btn" onclick="changeCardQty('${item.id}', -1, event)">−</button>
-          <span class="qty-val">${st.qty}</span>
-          <button type="button" class="qty-btn" onclick="changeCardQty('${item.id}', 1, event)">+</button>
-        </div>
-        <button type="button" class="add-btn ${inCart ? "added" : ""}" onclick="addToCart('${item.id}', event)">В корзину</button>
-      </div>
-    </div>
-  `;
-}
-
-function updateSingleCard(itemId) {
-  const item = allItems.find(x => x.id === itemId);
-  if (!item) return;
-  const cardEl = document.querySelector(`.p-card[data-item-id="${CSS.escape(itemId)}"]`);
-  if (cardEl) {
-    cardEl.outerHTML = renderCardHtml(item);
-  }
-}
-
-function toggleGroup(groupName, tileEl) {
-  const searchInput = document.getElementById("search-input");
-  const query = (searchInput ? searchInput.value : "").toLowerCase().trim();
-  if (query.length > 0) return;
-
-  const isOpen = !openGroups[groupName];
-  openGroups[groupName] = isOpen;
-
-  const tile = tileEl || Array.from(document.querySelectorAll(".group-tile"))
-    .find(el => el.dataset.group === groupName);
-  if (!tile) return;
-
-  const items = getFilteredItemsByGroup(groupName);
-  tile.classList.toggle("open", isOpen);
-
-  const countEl = tile.querySelector(".group-count");
-  if (countEl) {
-    countEl.textContent = `${items.length} поз. · ${isOpen ? "нажмите, чтобы свернуть" : "нажмите, чтобы открыть"}`;
-  }
-
-  const chevEl = tile.querySelector(".group-chevron");
-  if (chevEl) {
-    chevEl.textContent = isOpen ? "▲" : "▼";
-  }
-
-  const headEl = tile.querySelector(".group-tile-head");
-  const footerEl = tile.querySelector(".group-tile-footer");
-  let previewEl = tile.querySelector(".group-preview");
-  let bodyEl = tile.querySelector(".group-body");
-
-  if (isOpen) {
-    if (previewEl) previewEl.remove();
-    if (!bodyEl) {
-      bodyEl = document.createElement("div");
-      bodyEl.className = "group-body";
-      bodyEl.innerHTML = '<div class="grid">' + items.map(renderCardHtml).join("") + '</div>';
-      tile.appendChild(bodyEl);
-    }
-  } else {
-    if (bodyEl) bodyEl.remove();
-    if (!previewEl && headEl && footerEl) {
-      const previewNames = items.slice(0, 5).map(x => x.name).join(", ") + (items.length > 5 ? "..." : "");
-      previewEl = document.createElement("div");
-      previewEl.className = "group-preview";
-      previewEl.textContent = previewNames;
-      headEl.insertBefore(previewEl, footerEl);
-    }
-  }
+function toggleGroup(groupName) {
+  openGroups[groupName] = !openGroups[groupName];
+  renderCatalog();
 }
 
 function setCardUnit(itemId, unit, evt) {
@@ -1055,7 +944,7 @@ function setCardUnit(itemId, unit, evt) {
   const st = initCardState(item);
   st.unit = unit;
   st.qty = getStepForUnit(item, unit);
-  updateSingleCard(itemId);
+  renderCatalog();
 }
 
 function changeCardQty(itemId, dir, evt) {
@@ -1066,7 +955,7 @@ function changeCardQty(itemId, dir, evt) {
   const step = getStepForUnit(item, st.unit);
   const nextQty = st.qty + dir * step;
   st.qty = Math.max(step, nextQty);
-  updateSingleCard(itemId);
+  renderCatalog();
 }
 
 function calcDisplayPrice(item, unit) {
@@ -1111,8 +1000,8 @@ function renderCatalog() {
     const groupSvg = getItemIconSVG(groupName, groupName, true);
 
     html += `
-      <div class="group-tile ${isOpen ? "open" : ""}" data-group="${safeGroup}">
-        <div class="group-tile-head" onclick="toggleGroup('${jsGroup}', this.parentElement)">
+      <div class="group-tile ${isOpen ? "open" : ""}">
+        <div class="group-tile-head" onclick="toggleGroup('${jsGroup}')">
           <div class="group-tile-top">
             <div class="group-title-row">
               ${groupSvg ? `<div class="group-icon">${groupSvg}</div>` : ""}
@@ -1133,7 +1022,46 @@ function renderCatalog() {
     if (isOpen) {
       html += '<div class="group-body"><div class="grid">';
       items.forEach(item => {
-        html += renderCardHtml(item);
+        const st = initCardState(item);
+        const priceText = calcDisplayPrice(item, st.unit);
+        const inCart = cart.find(c => c.id === item.id);
+        const lotBadge = (item.stepQty > 1 || item.stepUnit !== "stack")
+          ? `<span class="lot-badge">Партия: ${item.stepQty} ${unitLabel(item.stepUnit)}</span>`
+          : "";
+        const itemSvg = getItemIconSVG(item.name, item.group, false);
+
+        html += `
+          <div class="p-card">
+            <div class="p-top">
+              <div class="p-badges">
+                <span class="p-class">${escapeHtml(item.itemClass)}</span>
+                ${lotBadge}
+              </div>
+              <div class="p-name-row">
+                <div class="p-name">${escapeHtml(item.name)}</div>
+                ${itemSvg ? `<div class="p-icon">${itemSvg}</div>` : ""}
+              </div>
+              <div class="p-price ${item.hasPrice ? "" : "no-price"}">
+                ${priceText}${inCart ? ` · В корзине: ${formatQty(inCart.pieces)}` : ""}
+              </div>
+            </div>
+
+            <div class="unit-switch">
+              <button type="button" class="unit-btn ${st.unit === "pcs" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'pcs', event)">шт.</button>
+              <button type="button" class="unit-btn ${st.unit === "stack" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'stack', event)">стак</button>
+              <button type="button" class="unit-btn ${st.unit === "double" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'double', event)">дабл</button>
+            </div>
+
+            <div class="p-actions">
+              <div class="qty-box">
+                <button type="button" class="qty-btn" onclick="changeCardQty('${item.id}', -1, event)">−</button>
+                <span class="qty-val">${st.qty}</span>
+                <button type="button" class="qty-btn" onclick="changeCardQty('${item.id}', 1, event)">+</button>
+              </div>
+              <button type="button" class="add-btn ${inCart ? "added" : ""}" onclick="addToCart('${item.id}', event)">В корзину</button>
+            </div>
+          </div>
+        `;
       });
       html += '</div></div>';
     }
@@ -1168,7 +1096,7 @@ function addToCart(itemId, evt) {
   }
   saveCart();
   updateCartBadge();
-  updateSingleCard(itemId);
+  renderCatalog();
   renderCart();
   showToast(`Добавлено: ${item.name} (${formatQty(addPieces)})`);
 }
@@ -1190,10 +1118,10 @@ function addGroupToCart(groupName) {
         hasPrice: item.hasPrice
       });
     }
-    updateSingleCard(item.id);
   });
   saveCart();
   updateCartBadge();
+  renderCatalog();
   renderCart();
   showToast(`Группа «${groupName}» добавлена в корзину`);
 }
@@ -1207,7 +1135,7 @@ function changeCartPieces(itemId, deltaPieces) {
   }
   saveCart();
   updateCartBadge();
-  updateSingleCard(itemId);
+  renderCatalog();
   renderCart();
 }
 
@@ -1215,17 +1143,16 @@ function removeFromCart(itemId) {
   cart = cart.filter(c => c.id !== itemId);
   saveCart();
   updateCartBadge();
-  updateSingleCard(itemId);
+  renderCatalog();
   renderCart();
 }
 
 function clearCart() {
-  const oldIds = cart.map(c => c.id);
   cart = [];
   activePromo = null;
   saveCart();
   updateCartBadge();
-  oldIds.forEach(updateSingleCard);
+  renderCatalog();
   renderCart();
   showToast("Корзина очищена");
 }
