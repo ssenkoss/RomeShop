@@ -194,10 +194,6 @@ header {
 .group-chevron {
   background: var(--acc-soft); color: var(--acc-hover); font-size: 0.78rem;
   font-weight: 700; padding: 4px 9px; border-radius: 8px; flex-shrink: 0;
-  transition: transform var(--t), background var(--t);
-}
-.group-tile.open .group-chevron {
-  transform: rotate(180deg);
 }
 .group-preview {
   font-size: 0.83rem;
@@ -224,41 +220,7 @@ header {
 .group-tile.open .group-add-btn { width: auto; }
 .group-add-btn:hover { background: var(--acc); color: #fff; }
 
-.group-body-wrap {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition: grid-template-rows var(--t), opacity 0.25s ease;
-}
-.group-tile.open .group-body-wrap {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-.group-body-inner {
-  overflow: hidden;
-}
 .group-body { padding: 16px; }
-
-@keyframes cardReveal {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.group-tile.just-opened .p-card {
-  animation: cardReveal 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
-.group-tile.just-opened .p-card:nth-child(1) { animation-delay: 0.03s; }
-.group-tile.just-opened .p-card:nth-child(2) { animation-delay: 0.06s; }
-.group-tile.just-opened .p-card:nth-child(3) { animation-delay: 0.09s; }
-.group-tile.just-opened .p-card:nth-child(4) { animation-delay: 0.12s; }
-.group-tile.just-opened .p-card:nth-child(n+5) { animation-delay: 0.15s; }
-
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; }
 
 .p-card {
@@ -478,7 +440,270 @@ const REPO_FILES_READY = fetch(["https:", "", ["api", "github", "com"].join(".")
 function normYo(str) {
   return (str || "").toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim();
 }
-  function getItemIconSVG(rawName, groupName, isGroup) {
+
+function getTextureCandidates(rawName, groupName, isGroup) {
+  const n = normYo(rawName);
+  const g = normYo(groupName);
+  const list = [];
+
+  if (!isGroup && n) {
+    list.push(`${n}.png`);
+  }
+
+  const COLORS = [
+    ["светло-сер", "light_gray"], ["светло сер", "light_gray"],
+    ["светло-син", "light_blue"], ["светло син", "light_blue"], ["голуб", "light_blue"],
+    ["бирюз", "cyan"], ["лайм", "lime"], ["пурпур", "magenta"], ["фиолет", "purple"],
+    ["розов", "pink"], ["оранж", "orange"], ["желт", "yellow"],
+    ["зелен", "green"], ["син", "blue"], ["красн", "red"],
+    ["коричн", "brown"], ["черн", "black"], ["сер", "gray"], ["бел", "white"]
+  ];
+  let col = null;
+  for (const [ru, en] of COLORS) {
+    if (n.includes(ru)) { col = en; break; }
+  }
+
+  if (isGroup) {
+    if (n.includes("дерев")) list.push("oak_log.png");
+    else if (n.includes("сух") && n.includes("бетон")) list.push("white_concrete_powder.png");
+    else if (n.includes("бетон")) list.push("white_concrete.png");
+    else if (n.includes("шерст")) list.push("white_wool.png");
+    else if (n.includes("обычн") && (n.includes("керам") || n.includes("терракот"))) list.push("terracotta.png");
+    else if (n.includes("керам") || n.includes("терракот")) list.push("white_glazed_terracotta.png");
+    else if (n.includes("стекл")) list.push("white_stained_glass.png");
+    else if (n.includes("аметист")) list.push("amethyst_shard.png", "amethyst_block.png");
+    else if (n.includes("мед")) list.push("honey_block_side.png", "honey_bottle.png");
+    else if (n.includes("механизм") || n.includes("редстоун")) list.push("observer_front.png", "repeater.png");
+    else if (n.includes("книг")) list.push("enchanted_book.png");
+    else if (n.includes("незерит") && n.includes("оруж")) list.push("netherite_sword.png");
+    else if (n.includes("алмаз") && n.includes("оруж")) list.push("diamond_sword.png");
+    else if (n.includes("оруж") || n.includes("инструм")) list.push("bow.png", "crossbow.png", "diamond_sword.png");
+    else if (n.includes("незерит") && n.includes("брон")) list.push("netherite_chestplate.png");
+    else if (n.includes("брон")) list.push("diamond_chestplate.png");
+    else if (n.includes("еда")) list.push("golden_carrot.png");
+    else if (n.includes("аксолот")) list.push("axolotl_bucket.png");
+    else if (n.includes("рог")) list.push("goat_horn.png");
+    else if (n.includes("квамп")) list.push("pearlescent_froglight_side.png", "ochre_froglight_side.png", "verdant_froglight_side.png");
+    else if (n.includes("камен")) list.push("cobblestone.png", "stone.png", "deepslate.png");
+    else if (n.includes("песч")) list.push("sand.png", "sandstone.png");
+    else if (n.includes("адск") || n.includes("незер")) list.push("netherrack.png", "nether_bricks.png", "quartz_block_side.png");
+    else if (n.includes("металл") || n.includes("ценн")) list.push("emerald.png", "diamond.png", "gold_ingot.png");
+    else if (n.includes("проч")) list.push("totem_of_undying.png", "firework_rocket.png", "ender_pearl.png");
+    return list;
+  }
+
+  if (g.includes("книг")) {
+    list.push("enchanted_book.png");
+    return list;
+  }
+  if (g.includes("аксолот")) {
+    list.push("axolotl_bucket.png");
+    return list;
+  }
+  if (g.includes("рог")) {
+    list.push("goat_horn.png");
+    return list;
+  }
+  if (g.includes("стекл")) {
+    if (n.includes("тонир")) list.push("tinted_glass.png");
+    else if (n.includes("обычн") || n.includes("прозрач")) list.push("glass.png");
+    else list.push(col ? `${col}_stained_glass.png` : "glass.png");
+    return list;
+  }
+  if (g.includes("обычн") && (g.includes("керам") || g.includes("терракот"))) {
+    if (n.includes("обычн") && !col) list.push("terracotta.png");
+    else list.push(col ? `${col}_terracotta.png` : "terracotta.png");
+    return list;
+  }
+  if (g.includes("глазур") || g.includes("керам") || g.includes("терракот")) {
+    list.push(`${col || "white"}_glazed_terracotta.png`);
+    return list;
+  }
+  if (g.includes("сух") && g.includes("бетон")) {
+    list.push(`${col || "white"}_concrete_powder.png`);
+    return list;
+  }
+  if (g.includes("бетон")) {
+    list.push(`${col || "white"}_concrete.png`);
+    return list;
+  }
+  if (g.includes("шерст")) {
+    list.push(`${col || "white"}_wool.png`);
+    return list;
+  }
+
+  const mat = (n.includes("алмаз") || g.includes("алмаз")) ? "diamond" : "netherite";
+  if (n.includes("копь")) {
+    list.push(`${mat}_spear.png`, "spear.png", "trident.png");
+    return list;
+  }
+  if (n.includes("трезуб")) { list.push("trident.png"); return list; }
+  if (n.includes("булав")) { list.push("mace.png"); return list; }
+  if (n.includes("арбалет")) { list.push("crossbow.png", "crossbow_standby.png"); return list; }
+  if (n.includes("лук")) { list.push("bow.png"); return list; }
+  if (n.includes("щит")) { list.push("shield.png"); return list; }
+  if (n.includes("меч")) { list.push(`${mat}_sword.png`); return list; }
+  if (n.includes("кирк")) { list.push(`${mat}_pickaxe.png`); return list; }
+  if (n.includes("топор")) { list.push(`${mat}_axe.png`); return list; }
+  if (n.includes("лопат")) { list.push(`${mat}_shovel.png`); return list; }
+  if (n.includes("мотыг")) { list.push(`${mat}_hoe.png`); return list; }
+  if (n.includes("шлем")) { list.push(`${mat}_helmet.png`); return list; }
+  if (n.includes("нагруд")) { list.push(`${mat}_chestplate.png`); return list; }
+  if (n.includes("понож") || n.includes("штан")) { list.push(`${mat}_leggings.png`); return list; }
+  if (n.includes("ботин")) { list.push(`${mat}_boots.png`); return list; }
+  if (n.includes("элитр")) { list.push("elytra.png"); return list; }
+
+  if (n.includes("отделк")) list.push("silence_armor_trim_smithing_template.png", "spire_armor_trim_smithing_template.png", "ward_armor_trim_smithing_template.png", "coast_armor_trim_smithing_template.png");
+  if (n.includes("улучшен") && n.includes("незерит")) list.push("netherite_upgrade_smithing_template.png");
+  if (n.includes("зловещ") && n.includes("ключ")) list.push("ominous_trial_key.png", "trial_key.png");
+  if (n.includes("ключ")) list.push("trial_key.png");
+  if (n.includes("зловещ") && n.includes("бутыл")) list.push("ominous_bottle.png");
+
+  if (n.includes("малахит") && n.includes("квамп")) list.push("verdant_froglight_side.png");
+  else if (n.includes("охрист") && n.includes("квамп")) list.push("ochre_froglight_side.png");
+  else if (n.includes("перламутр") && n.includes("квамп")) list.push("pearlescent_froglight_side.png");
+  else if (n.includes("квамп")) list.push("pearlescent_froglight_side.png", "ochre_froglight_side.png", "verdant_froglight_side.png");
+
+  if (n.includes("полир") && n.includes("гранит")) list.push("polished_granite.png", "granite.png");
+  else if (n.includes("гранит")) list.push("granite.png");
+  if (n.includes("диорит")) list.push("diorite.png");
+  if (n.includes("андезит")) list.push("andesite.png");
+  if (n.includes("кальцит")) list.push("calcite.png");
+  if (n.includes("туф")) list.push("tuff.png");
+  if (n.includes("булыж")) list.push("cobblestone.png");
+  if (n.includes("глубин") && n.includes("угол")) list.push("deepslate_coal_ore.png", "coal_ore.png");
+  if (n.includes("глубин") && n.includes("слан")) list.push("deepslate.png", "cobbled_deepslate.png");
+  if (n.includes("полир") && n.includes("чернит")) list.push("polished_blackstone.png", "blackstone.png");
+  else if (n.includes("чернит")) list.push("blackstone.png");
+  if (n.includes("плачущ") && n.includes("обсидиан")) list.push("crying_obsidian.png");
+  else if (n.includes("обсидиан")) list.push("obsidian.png");
+  if (n.includes("светокам")) list.push("glowstone.png");
+  if (n.includes("камен") && !n.includes("светокам")) list.push("stone.png");
+
+  if (n.includes("гладк") && (n.includes("песчаник") || n.includes("песчанник"))) list.push("sandstone_top.png", "sandstone.png");
+  else if (n.includes("резн") && (n.includes("песчаник") || n.includes("песчанник"))) list.push("chiseled_sandstone.png", "sandstone.png");
+  else if (n.includes("красн") && (n.includes("песчаник") || n.includes("песчанник"))) list.push("red_sandstone.png");
+  else if (n.includes("песчаник") || n.includes("песчанник")) list.push("sandstone.png");
+  if (n.includes("песок душ")) list.push("soul_sand.png");
+  if (n.includes("почв") && n.includes("душ")) list.push("soul_soil.png");
+  if (n.includes("красн") && n.includes("песок")) list.push("red_sand.png");
+  if (n.includes("песок")) list.push("sand.png");
+
+  if (n.includes("сгуст") && n.includes("магм")) list.push("magma_cream.png");
+  else if (n.includes("магм")) list.push("magma.png", "magma_block.png", "magma_cream.png");
+  if (n.includes("незер") && n.includes("кирпич")) list.push("nether_bricks.png");
+  if (n.includes("незер") && n.includes("нарост")) list.push("nether_wart.png", "nether_wart_block.png");
+  if (n.includes("незер") && n.includes("звезд")) list.push("nether_star.png");
+  if (n.includes("незерак")) list.push("netherrack.png");
+  if (n.includes("кварц")) list.push("quartz_block_side.png", "quartz.png");
+
+  if (n.includes("ламп")) list.push("redstone_lamp.png", "redstone_lamp_on.png");
+  else if (n.includes("повторит")) list.push("repeater.png");
+  else if (n.includes("компарат")) list.push("comparator.png");
+  else if (n.includes("редстоун") && n.includes("блок")) list.push("redstone_block.png");
+  else if (n.includes("редстоун") && n.includes("факел")) list.push("redstone_torch.png");
+  else if (n.includes("редстоун") || (n.includes("красн") && n.includes("пыл"))) list.push("redstone.png");
+
+  if (n.includes("изумруд") && n.includes("блок")) list.push("emerald_block.png");
+  else if (n.includes("изумруд")) list.push("emerald.png");
+  if (n.includes("золот") && n.includes("блок")) list.push("gold_block.png");
+  else if (n.includes("золот") && n.includes("слит")) list.push("gold_ingot.png");
+  if (n.includes("желез") && n.includes("блок")) list.push("iron_block.png");
+  else if (n.includes("желез") && n.includes("слит")) list.push("iron_ingot.png");
+  if (n.includes("алмаз") && n.includes("блок")) list.push("diamond_block.png");
+  if (n.includes("незерит") && n.includes("блок")) list.push("netherite_block.png");
+  else if (n.includes("незерит") && n.includes("слит")) list.push("netherite_ingot.png");
+  if (n.includes("костн") && n.includes("блок")) list.push("bone_block_side.png", "bone_meal.png");
+
+  if (n.includes("датчик")) list.push("daylight_detector_top.png", "daylight_detector_inverted_top.png", "daylight_detector_side.png");
+  if (n.includes("наблюдат")) list.push("observer_front.png");
+  if (n.includes("выбрасыват")) list.push("dropper_front.png");
+  if (n.includes("раздатчик")) list.push("dispenser_front.png");
+  if (n.includes("липк") && n.includes("порш")) list.push("sticky_piston_side.png");
+  if (n.includes("порш")) list.push("piston_side.png");
+  if (n.includes("воронк")) list.push("hopper.png", "hopper_outside.png");
+  if (n.includes("рычаг")) list.push("lever.png");
+  if (n.includes("мишен")) list.push("target_side.png");
+  if (n.includes("динамит") || n.includes("тнт")) list.push("tnt_side.png");
+  if (n.includes("слиз")) list.push("slime_block.png", "slime_ball.png");
+  if (n.includes("скалк")) list.push("sculk_sensor_tendril_inactive.png");
+
+  if (n.includes("дуб") && n.includes("темн")) list.push("dark_oak_log.png");
+  else if (/(^|\s)дуб/.test(n)) list.push("oak_log.png");
+  if (/(^|\s)ел(ь|и|о|к)/.test(n) || n.includes("хво")) list.push("spruce_log.png");
+  if (n.includes("берез")) list.push("birch_log.png");
+  if (n.includes("тропич")) list.push("jungle_log.png");
+  if (n.includes("акац")) list.push("acacia_log.png");
+  if (n.includes("мангр")) list.push("mangrove_log.png");
+  if (n.includes("вишн")) list.push("cherry_log.png");
+  if (n.includes("блок") && n.includes("бамбук")) list.push("bamboo_block.png");
+  else if (n.includes("бамбук")) list.push("bamboo_stalk.png", "bamboo.png");
+  if (n.includes("багров")) list.push("crimson_stem.png");
+  if (n.includes("искаж")) list.push("warped_stem.png");
+
+  if (n.includes("сух") && n.includes("бетон")) list.push(`${col || "white"}_concrete_powder.png`);
+  else if (n.includes("бетон")) list.push(`${col || "white"}_concrete.png`);
+  if (n.includes("шерст")) list.push(`${col || "white"}_wool.png`);
+  if (n.includes("глазур")) list.push(`${col || "white"}_glazed_terracotta.png`);
+  else if (n.includes("керам") || n.includes("терракот")) {
+    list.push(col ? `${col}_terracotta.png` : "terracotta.png");
+  }
+  if (n.includes("тонир") && n.includes("стекл")) list.push("tinted_glass.png");
+  else if (n.includes("стекл")) list.push(col ? `${col}_stained_glass.png` : "glass.png");
+
+  if (n.includes("осколок") && n.includes("аметист")) list.push("amethyst_shard.png");
+  else if (n.includes("цветущ") && n.includes("аметист")) list.push("budding_amethyst.png");
+  else if (n.includes("друз") || n.includes("кластер")) list.push("amethyst_cluster.png");
+  else if (n.includes("аметист")) list.push("amethyst_block.png");
+
+  if (n.includes("бутылоч") || (n.includes("пузыр") && n.includes("мед"))) list.push("honey_bottle.png");
+  else if (n.includes("пузыр") && n.includes("опыт")) list.push("experience_bottle.png");
+  else if (n.includes("блок") && n.includes("мед")) list.push("honey_block_side.png");
+  else if (n.includes("пчелин") && n.includes("сот")) list.push("honeycomb.png", "honeycomb_block.png");
+  else if (n.includes("сот")) list.push("honeycomb_block.png", "honeycomb.png");
+  else if (n.includes("улей")) list.push("beehive_front.png");
+  else if (n.includes("гнезд")) list.push("bee_nest_front.png");
+
+  if (n.includes("бирк")) list.push("name_tag.png");
+  if (n.includes("седл")) list.push("saddle.png");
+  if (n.includes("аксолот")) list.push("axolotl_bucket.png");
+  if (n.includes("рог")) list.push("goat_horn.png");
+  if (n.includes("тотем")) list.push("totem_of_undying.png");
+  if (n.includes("маяк")) list.push("beacon.png");
+  if (n.includes("сердц") && n.includes("мор")) list.push("heart_of_the_sea.png");
+  if (n.includes("пластинк")) list.push("music_disc_cat.png", "music_disc_pigstep.png", "music_disc_otherside.png");
+  if (n.includes("выс") && n.includes("гаст")) list.push("dried_ghast_hydration_0_north.png");
+  if (n.includes("кожа")) list.push("leather.png");
+  if (n.includes("нитк")) list.push("string.png");
+  if (n.includes("паутин")) list.push("cobweb.png");
+  if (n.includes("визер") && n.includes("роз")) list.push("wither_rose.png");
+  if (n.includes("череп") && n.includes("визер")) list.push("wither_skeleton_skull.png", "skeleton_skull.png");
+  if (n.includes("огнен") && n.includes("стерж")) list.push("blaze_rod.png");
+  if (n.includes("вихрев") && n.includes("стерж")) list.push("breeze_rod.png");
+  if (n.includes("заряд") && n.includes("ветр")) list.push("wind_charge.png");
+  if (n.includes("чернил") && n.includes("мешок")) list.push("glow_ink_sac.png", "ink_sac.png");
+  if (n.includes("тростник")) list.push("sugar_cane.png");
+  if (n.includes("эндер") && n.includes("сундук")) list.push("ender_chest.png", "ender_chest_front.png", "obsidian.png");
+  if (n.includes("эндер") && n.includes("жемч")) list.push("ender_pearl.png");
+  if (n.includes("фейерверк") || n.includes("фейрверк")) list.push("firework_rocket.png", "firework_star.png");
+  if (n.includes("кастом") && n.includes("свет")) list.push("light.png", "light_15.png", "glowstone.png");
+  if (n.includes("золот") && n.includes("морков")) list.push("golden_carrot.png");
+  if (n.includes("морков")) list.push("carrot.png");
+  if ((n.includes("зачар") || n.includes("чар")) && n.includes("яблок")) list.push("enchanted_golden_apple.png");
+  if (n.includes("золот") && n.includes("яблок")) list.push("golden_apple.png");
+  if (n.includes("яблок")) list.push("apple.png");
+  if (n.includes("стейк") || n.includes("говяд")) list.push("cooked_beef.png");
+  if (n.includes("свинин")) list.push("cooked_porkchop.png");
+  if (n.includes("хлеб")) list.push("bread.png");
+  if (n.includes("сладк") && n.includes("ягод")) list.push("sweet_berries.png");
+  if (n.includes("светящ") && n.includes("ягод")) list.push("glow_berries.png");
+  if (n.includes("тыкв")) list.push("pumpkin_side.png");
+  if (n.includes("арбуз")) list.push("melon_side.png");
+  if (n.includes("грибосвет")) list.push("shroomlight.png");
+  if (n.includes("морск") && n.includes("фонар")) list.push("sea_lantern.png");
+  return list;
+}
+    function getItemIconSVG(rawName, groupName, isGroup) {
   const baseCandidates = getTextureCandidates(rawName, groupName, isGroup);
   const fallbackSvg = `<svg viewBox="0 0 16 16" style="width:100%;height:100%"><rect x="2" y="2" width="12" height="12" rx="2" fill="#9b72cf"/><rect x="4" y="4" width="4" height="4" fill="#cbb2eb"/></svg>`;
   if (REPO_FILES) {
@@ -707,89 +932,119 @@ function populateClassFilter() {
   if (classes.includes(current)) select.value = current;
 }
 
-function buildGroupItemsHTML(items) {
-  let html = '<div class="group-body"><div class="grid">';
-  items.forEach(item => {
-    const st = initCardState(item);
-    const priceText = calcDisplayPrice(item, st.unit);
-    const inCart = cart.find(c => c.id === item.id);
-    const lotBadge = (item.stepQty > 1 || item.stepUnit !== "stack")
-      ? `<span class="lot-badge">Партия: ${item.stepQty} ${unitLabel(item.stepUnit)}</span>`
-      : "";
-    const itemSvg = getItemIconSVG(item.name, item.group, false);
+function getFilteredItemsByGroup(groupName) {
+  const searchInput = document.getElementById("search-input");
+  const classSelect = document.getElementById("class-filter");
+  const query = (searchInput ? searchInput.value : "").toLowerCase().trim();
+  const selectedClass = classSelect ? classSelect.value : "";
 
-    html += `
-      <div class="p-card">
-        <div class="p-top">
-          <div class="p-badges">
-            <span class="p-class">${escapeHtml(item.itemClass)}</span>
-            ${lotBadge}
-          </div>
-          <div class="p-name-row">
-            <div class="p-name">${escapeHtml(item.name)}</div>
-            ${itemSvg ? `<div class="p-icon">${itemSvg}</div>` : ""}
-          </div>
-          <div class="p-price ${item.hasPrice ? "" : "no-price"}">
-            ${priceText}${inCart ? ` · В корзине: ${formatQty(inCart.pieces)}` : ""}
-          </div>
-        </div>
-
-        <div class="unit-switch">
-          <button type="button" class="unit-btn ${st.unit === "pcs" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'pcs', event)">шт.</button>
-          <button type="button" class="unit-btn ${st.unit === "stack" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'stack', event)">стак</button>
-          <button type="button" class="unit-btn ${st.unit === "double" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'double', event)">дабл</button>
-        </div>
-
-        <div class="p-actions">
-          <div class="qty-box">
-            <button type="button" class="qty-btn" onclick="changeCardQty('${item.id}', -1, event)">−</button>
-            <span class="qty-val">${st.qty}</span>
-            <button type="button" class="qty-btn" onclick="changeCardQty('${item.id}', 1, event)">+</button>
-          </div>
-          <button type="button" class="add-btn ${inCart ? "added" : ""}" onclick="addToCart('${item.id}', event)">В корзину</button>
-        </div>
-      </div>
-    `;
+  return allItems.filter(item => {
+    if (item.group !== groupName) return false;
+    const matchText = !query || item.name.toLowerCase().includes(query) || item.group.toLowerCase().includes(query);
+    const matchClass = !selectedClass || item.itemClass === selectedClass;
+    return matchText && matchClass;
   });
-  html += '</div></div>';
-  return html;
 }
 
-function toggleGroup(groupName) {
-  const nextState = !openGroups[groupName];
-  openGroups[groupName] = nextState;
+function renderCardHtml(item) {
+  const st = initCardState(item);
+  const priceText = calcDisplayPrice(item, st.unit);
+  const inCart = cart.find(c => c.id === item.id);
+  const lotBadge = (item.stepQty > 1 || item.stepUnit !== "stack")
+    ? `<span class="lot-badge">Партия: ${item.stepQty} ${unitLabel(item.stepUnit)}</span>`
+    : "";
+  const itemSvg = getItemIconSVG(item.name, item.group, false);
 
-  const tile = document.querySelector(`.group-tile[data-group="${CSS.escape(groupName)}"]`);
-  if (!tile) {
-    renderCatalog();
-    return;
+  return `
+    <div class="p-card" data-item-id="${escapeHtml(item.id)}">
+      <div class="p-top">
+        <div class="p-badges">
+          <span class="p-class">${escapeHtml(item.itemClass)}</span>
+          ${lotBadge}
+        </div>
+        <div class="p-name-row">
+          <div class="p-name">${escapeHtml(item.name)}</div>
+          ${itemSvg ? `<div class="p-icon">${itemSvg}</div>` : ""}
+        </div>
+        <div class="p-price ${item.hasPrice ? "" : "no-price"}">
+          ${priceText}${inCart ? ` · В корзине: ${formatQty(inCart.pieces)}` : ""}
+        </div>
+      </div>
+
+      <div class="unit-switch">
+        <button type="button" class="unit-btn ${st.unit === "pcs" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'pcs', event)">шт.</button>
+        <button type="button" class="unit-btn ${st.unit === "stack" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'stack', event)">стак</button>
+        <button type="button" class="unit-btn ${st.unit === "double" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'double', event)">дабл</button>
+      </div>
+
+      <div class="p-actions">
+        <div class="qty-box">
+          <button type="button" class="qty-btn" onclick="changeCardQty('${item.id}', -1, event)">−</button>
+          <span class="qty-val">${st.qty}</span>
+          <button type="button" class="qty-btn" onclick="changeCardQty('${item.id}', 1, event)">+</button>
+        </div>
+        <button type="button" class="add-btn ${inCart ? "added" : ""}" onclick="addToCart('${item.id}', event)">В корзину</button>
+      </div>
+    </div>
+  `;
+}
+
+function updateSingleCard(itemId) {
+  const item = allItems.find(x => x.id === itemId);
+  if (!item) return;
+  const cardEl = document.querySelector(`.p-card[data-item-id="${CSS.escape(itemId)}"]`);
+  if (cardEl) {
+    cardEl.outerHTML = renderCardHtml(item);
+  }
+}
+
+function toggleGroup(groupName, tileEl) {
+  const searchInput = document.getElementById("search-input");
+  const query = (searchInput ? searchInput.value : "").toLowerCase().trim();
+  if (query.length > 0) return;
+
+  const isOpen = !openGroups[groupName];
+  openGroups[groupName] = isOpen;
+
+  const tile = tileEl || Array.from(document.querySelectorAll(".group-tile"))
+    .find(el => el.dataset.group === groupName);
+  if (!tile) return;
+
+  const items = getFilteredItemsByGroup(groupName);
+  tile.classList.toggle("open", isOpen);
+
+  const countEl = tile.querySelector(".group-count");
+  if (countEl) {
+    countEl.textContent = `${items.length} поз. · ${isOpen ? "нажмите, чтобы свернуть" : "нажмите, чтобы открыть"}`;
   }
 
-  const inner = tile.querySelector(".group-body-inner");
-  const countEl = tile.querySelector(".group-count");
-  const previewEl = tile.querySelector(".group-preview");
-  const classSelect = document.getElementById("class-filter");
-  const selectedClass = classSelect ? classSelect.value : "";
-  const items = allItems.filter(x => x.group === groupName && (!selectedClass || x.itemClass === selectedClass));
+  const chevEl = tile.querySelector(".group-chevron");
+  if (chevEl) {
+    chevEl.textContent = isOpen ? "▲" : "▼";
+  }
 
-  if (nextState) {
-    if (inner) inner.innerHTML = buildGroupItemsHTML(items);
-    if (previewEl) previewEl.style.display = "none";
-    if (countEl) countEl.textContent = `${items.length} поз. · нажмите, чтобы свернуть`;
+  const headEl = tile.querySelector(".group-tile-head");
+  const footerEl = tile.querySelector(".group-tile-footer");
+  let previewEl = tile.querySelector(".group-preview");
+  let bodyEl = tile.querySelector(".group-body");
 
-    tile.classList.remove("just-opened");
-    void tile.offsetWidth;
-    tile.classList.add("open", "just-opened");
-
-    setTimeout(() => tile.classList.remove("just-opened"), 450);
+  if (isOpen) {
+    if (previewEl) previewEl.remove();
+    if (!bodyEl) {
+      bodyEl = document.createElement("div");
+      bodyEl.className = "group-body";
+      bodyEl.innerHTML = '<div class="grid">' + items.map(renderCardHtml).join("") + '</div>';
+      tile.appendChild(bodyEl);
+    }
   } else {
-    tile.classList.remove("open", "just-opened");
-    if (countEl) countEl.textContent = `${items.length} поз. · нажмите, чтобы открыть`;
-    if (previewEl) previewEl.style.display = "";
-
-    setTimeout(() => {
-      if (!openGroups[groupName] && inner) inner.innerHTML = "";
-    }, 360);
+    if (bodyEl) bodyEl.remove();
+    if (!previewEl && headEl && footerEl) {
+      const previewNames = items.slice(0, 5).map(x => x.name).join(", ") + (items.length > 5 ? "..." : "");
+      previewEl = document.createElement("div");
+      previewEl.className = "group-preview";
+      previewEl.textContent = previewNames;
+      headEl.insertBefore(previewEl, footerEl);
+    }
   }
 }
 
@@ -800,7 +1055,7 @@ function setCardUnit(itemId, unit, evt) {
   const st = initCardState(item);
   st.unit = unit;
   st.qty = getStepForUnit(item, unit);
-  renderCatalog();
+  updateSingleCard(itemId);
 }
 
 function changeCardQty(itemId, dir, evt) {
@@ -811,7 +1066,7 @@ function changeCardQty(itemId, dir, evt) {
   const step = getStepForUnit(item, st.unit);
   const nextQty = st.qty + dir * step;
   st.qty = Math.max(step, nextQty);
-  renderCatalog();
+  updateSingleCard(itemId);
 }
 
 function calcDisplayPrice(item, unit) {
@@ -857,7 +1112,7 @@ function renderCatalog() {
 
     html += `
       <div class="group-tile ${isOpen ? "open" : ""}" data-group="${safeGroup}">
-        <div class="group-tile-head" onclick="toggleGroup('${jsGroup}')">
+        <div class="group-tile-head" onclick="toggleGroup('${jsGroup}', this.parentElement)">
           <div class="group-tile-top">
             <div class="group-title-row">
               ${groupSvg ? `<div class="group-icon">${groupSvg}</div>` : ""}
@@ -866,20 +1121,24 @@ function renderCatalog() {
                 <div class="group-count">${items.length} поз. · ${isOpen ? "нажмите, чтобы свернуть" : "нажмите, чтобы открыть"}</div>
               </div>
             </div>
-            <span class="group-chevron">▼</span>
+            <span class="group-chevron">${isOpen ? "▲" : "▼"}</span>
           </div>
-          <div class="group-preview" style="${isOpen ? "display:none" : ""}">${escapeHtml(previewNames)}</div>
+          ${!isOpen ? `<div class="group-preview">${escapeHtml(previewNames)}</div>` : ""}
           <div class="group-tile-footer">
             <button type="button" class="group-add-btn" onclick="event.stopPropagation(); addGroupToCart('${jsGroup}')">+ Всю группу</button>
           </div>
         </div>
-        <div class="group-body-wrap">
-          <div class="group-body-inner">
-            ${isOpen ? buildGroupItemsHTML(items) : ""}
-          </div>
-        </div>
-      </div>
     `;
+
+    if (isOpen) {
+      html += '<div class="group-body"><div class="grid">';
+      items.forEach(item => {
+        html += renderCardHtml(item);
+      });
+      html += '</div></div>';
+    }
+
+    html += '</div>';
   });
   html += '</div>';
 
@@ -909,7 +1168,7 @@ function addToCart(itemId, evt) {
   }
   saveCart();
   updateCartBadge();
-  renderCatalog();
+  updateSingleCard(itemId);
   renderCart();
   showToast(`Добавлено: ${item.name} (${formatQty(addPieces)})`);
 }
@@ -931,10 +1190,10 @@ function addGroupToCart(groupName) {
         hasPrice: item.hasPrice
       });
     }
+    updateSingleCard(item.id);
   });
   saveCart();
   updateCartBadge();
-  renderCatalog();
   renderCart();
   showToast(`Группа «${groupName}» добавлена в корзину`);
 }
@@ -948,7 +1207,7 @@ function changeCartPieces(itemId, deltaPieces) {
   }
   saveCart();
   updateCartBadge();
-  renderCatalog();
+  updateSingleCard(itemId);
   renderCart();
 }
 
@@ -956,16 +1215,17 @@ function removeFromCart(itemId) {
   cart = cart.filter(c => c.id !== itemId);
   saveCart();
   updateCartBadge();
-  renderCatalog();
+  updateSingleCard(itemId);
   renderCart();
 }
 
 function clearCart() {
+  const oldIds = cart.map(c => c.id);
   cart = [];
   activePromo = null;
   saveCart();
   updateCartBadge();
-  renderCatalog();
+  oldIds.forEach(updateSingleCard);
   renderCart();
   showToast("Корзина очищена");
 }
