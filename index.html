@@ -194,6 +194,10 @@ header {
 .group-chevron {
   background: var(--acc-soft); color: var(--acc-hover); font-size: 0.78rem;
   font-weight: 700; padding: 4px 9px; border-radius: 8px; flex-shrink: 0;
+  transition: transform var(--t), background var(--t);
+}
+.group-tile.open .group-chevron {
+  transform: rotate(180deg);
 }
 .group-preview {
   font-size: 0.83rem;
@@ -220,8 +224,41 @@ header {
 .group-tile.open .group-add-btn { width: auto; }
 .group-add-btn:hover { background: var(--acc); color: #fff; }
 
+.group-body-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows var(--t), opacity 0.25s ease;
+}
+.group-tile.open .group-body-wrap {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.group-body-inner {
+  overflow: hidden;
+}
 .group-body { padding: 16px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; }
+
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.group-tile.open .p-card {
+  animation: cardReveal 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.group-tile.open .p-card:nth-child(1) { animation-delay: 0.03s; }
+.group-tile.open .p-card:nth-child(2) { animation-delay: 0.06s; }
+.group-tile.open .p-card:nth-child(3) { animation-delay: 0.09s; }
+.group-tile.open .p-card:nth-child(4) { animation-delay: 0.12s; }
+.group-tile.open .p-card:nth-child(n+5) { animation-delay: 0.15s; }
 
 .p-card {
   background: var(--card); border: 1px solid var(--brd); border-radius: 14px;
@@ -440,7 +477,6 @@ const REPO_FILES_READY = fetch(["https:", "", ["api", "github", "com"].join(".")
 function normYo(str) {
   return (str || "").toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim();
 }
-
 function getTextureCandidates(rawName, groupName, isGroup) {
   const n = normYo(rawName);
   const g = normYo(groupName);
@@ -703,7 +739,8 @@ function getTextureCandidates(rawName, groupName, isGroup) {
   if (n.includes("морск") && n.includes("фонар")) list.push("sea_lantern.png");
   return list;
 }
-  function getItemIconSVG(rawName, groupName, isGroup) {
+
+function getItemIconSVG(rawName, groupName, isGroup) {
   const baseCandidates = getTextureCandidates(rawName, groupName, isGroup);
   const fallbackSvg = `<svg viewBox="0 0 16 16" style="width:100%;height:100%"><rect x="2" y="2" width="12" height="12" rx="2" fill="#9b72cf"/><rect x="4" y="4" width="4" height="4" fill="#cbb2eb"/></svg>`;
   if (REPO_FILES) {
@@ -933,8 +970,27 @@ function populateClassFilter() {
 }
 
 function toggleGroup(groupName) {
-  openGroups[groupName] = !openGroups[groupName];
-  renderCatalog();
+  const nextState = !openGroups[groupName];
+  openGroups[groupName] = nextState;
+
+  const tile = document.querySelector(`.group-tile[data-group="${CSS.escape(groupName)}"]`);
+  if (!tile) {
+    renderCatalog();
+    return;
+  }
+
+  if (nextState) {
+    renderCatalog();
+  } else {
+    tile.classList.remove("open");
+    const countEl = tile.querySelector(".group-count");
+    if (countEl) {
+      countEl.textContent = countEl.textContent.replace("нажмите, чтобы свернуть", "нажмите, чтобы открыть");
+    }
+    setTimeout(() => {
+      if (!openGroups[groupName]) renderCatalog();
+    }, 340);
+  }
 }
 
 function setCardUnit(itemId, unit, evt) {
@@ -1000,7 +1056,7 @@ function renderCatalog() {
     const groupSvg = getItemIconSVG(groupName, groupName, true);
 
     html += `
-      <div class="group-tile ${isOpen ? "open" : ""}">
+      <div class="group-tile ${isOpen ? "open" : ""}" data-group="${safeGroup}">
         <div class="group-tile-head" onclick="toggleGroup('${jsGroup}')">
           <div class="group-tile-top">
             <div class="group-title-row">
@@ -1010,13 +1066,15 @@ function renderCatalog() {
                 <div class="group-count">${items.length} поз. · ${isOpen ? "нажмите, чтобы свернуть" : "нажмите, чтобы открыть"}</div>
               </div>
             </div>
-            <span class="group-chevron">${isOpen ? "▲" : "▼"}</span>
+            <span class="group-chevron">▼</span>
           </div>
           ${!isOpen ? `<div class="group-preview">${escapeHtml(previewNames)}</div>` : ""}
           <div class="group-tile-footer">
             <button type="button" class="group-add-btn" onclick="event.stopPropagation(); addGroupToCart('${jsGroup}')">+ Всю группу</button>
           </div>
         </div>
+        <div class="group-body-wrap">
+          <div class="group-body-inner">
     `;
 
     if (isOpen) {
@@ -1066,7 +1124,7 @@ function renderCatalog() {
       html += '</div></div>';
     }
 
-    html += '</div>';
+    html += '</div></div></div>';
   });
   html += '</div>';
 
