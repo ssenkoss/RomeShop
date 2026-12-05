@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Римская Мечта — Магазин</title>
+<link rel="icon" href="data:,">
 <style>
 :root, [data-theme="purple"] {
   --bg: #13111c;
@@ -416,187 +417,8 @@ const PROMOCODES = {
   "VIP20": 20
 };
 
-function detectColorPalette(text) {
-  const s = text.toLowerCase();
-  if (s.includes("светло-сер") || s.includes("светло сер")) return { top: "#c2c7cc", left: "#9ea4ab", right: "#848b92", stroke: "#5c6268" };
-  if (s.includes("светло-син") || s.includes("голуб")) return { top: "#69c3f5", left: "#3fa4df", right: "#2988c2", stroke: "#185d8a" };
-  if (s.includes("сер")) return { top: "#737980", left: "#565b61", right: "#404449", stroke: "#282b2e" };
-  if (s.includes("черн") || s.includes("чёрн")) return { top: "#383a42", left: "#23252b", right: "#16171c", stroke: "#0b0c0e" };
-  if (s.includes("бел") || s.includes("кальцит")) return { top: "#f7f8fa", left: "#dfe3e8", right: "#c7cdd4", stroke: "#8f96a0" };
-  if (s.includes("сиренев") || s.includes("пурпур")) return { top: "#d473d4", left: "#b54eb5", right: "#943594", stroke: "#631f63" };
-  if (s.includes("фиолет")) return { top: "#9b5de5", left: "#7b3ec4", right: "#5f28a3", stroke: "#3e1670" };
-  if (s.includes("розов")) return { top: "#f79ac0", left: "#e072a0", right: "#c45282", stroke: "#8a2f56" };
-  if (s.includes("красн")) return { top: "#e04f4f", left: "#bd3333", right: "#992222", stroke: "#661212" };
-  if (s.includes("оранж")) return { top: "#f78c36", left: "#d96d18", right: "#b55307", stroke: "#7a3500" };
-  if (s.includes("желт") || s.includes("жёлт")) return { top: "#f7d842", left: "#d9b81e", right: "#b8980b", stroke: "#7d6600" };
-  if (s.includes("лайм")) return { top: "#8ce038", left: "#6ec21f", right: "#549e0e", stroke: "#366905" };
-  if (s.includes("зелен") || s.includes("зелён")) return { top: "#528c38", left: "#3d6e27", right: "#2b5219", stroke: "#19330d" };
-  if (s.includes("бирюз")) return { top: "#36b5b0", left: "#21948f", right: "#14736f", stroke: "#0a4a47" };
-  if (s.includes("син")) return { top: "#4868d9", left: "#314eb8", right: "#203894", stroke: "#122263" };
-  if (s.includes("коричн")) return { top: "#8f5d38", left: "#704526", right: "#543118", stroke: "#361e0c" };
-  return null;
-}
-
-function svgCube(c, mode) {
-  const op = mode === "glass" ? ' fill-opacity="0.58"' : "";
-  const pattern = mode === "wool"
-    ? '<path d="M9 14h2v2H9zm6 2h2v2h-2zm6-3h2v2h-2zm-10 7h2v2h-2zm8 1h2v2h-2z" fill="#ffffff" fill-opacity="0.28"/>'
-    : mode === "glazed"
-    ? '<path d="M16 5l6 3-6 3-6-3zM8 14l4 2v5l-4-2zm16 0l-4 2v5l4-2z" fill="#ffffff" fill-opacity="0.32"/>'
-    : mode === "sand"
-    ? '<circle cx="12" cy="8" r="1" fill="#000" fill-opacity="0.18"/><circle cx="19" cy="9" r="1" fill="#000" fill-opacity="0.18"/><circle cx="11" cy="18" r="1" fill="#000" fill-opacity="0.2"/><circle cx="21" cy="19" r="1" fill="#000" fill-opacity="0.2"/>'
-    : mode === "glass"
-    ? '<path d="M10 13l3-2v4l-3 2zm9 2l3-2v4l-3 2z" fill="#ffffff" fill-opacity="0.65"/>'
-    : "";
-  return `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-    <polygon points="16,3 28,9.5 16,16 4,9.5" fill="${c.top}"${op} stroke="${c.stroke}" stroke-width="1.3" stroke-linejoin="round"/>
-    <polygon points="4,9.5 16,16 16,29 4,22.5" fill="${c.left}"${op} stroke="${c.stroke}" stroke-width="1.3" stroke-linejoin="round"/>
-    <polygon points="28,9.5 16,16 16,29 28,22.5" fill="${c.right}"${op} stroke="${c.stroke}" stroke-width="1.3" stroke-linejoin="round"/>
-    ${pattern}
-  </svg>`;
-}
-
-function svgOakLog(bark, wood, ring) {
-  return `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-    <polygon points="16,3 28,9.5 16,16 4,9.5" fill="${wood}" stroke="#3b2814" stroke-width="1.3" stroke-linejoin="round"/>
-    <polygon points="16,6 23,9.5 16,13 9,9.5" fill="none" stroke="${ring}" stroke-width="1.2"/>
-    <polygon points="4,9.5 16,16 16,29 4,22.5" fill="${bark}" stroke="#2b1d0e" stroke-width="1.3" stroke-linejoin="round"/>
-    <polygon points="28,9.5 16,16 16,29 28,22.5" fill="${bark}" fill-opacity="0.86" stroke="#2b1d0e" stroke-width="1.3" stroke-linejoin="round"/>
-    <path d="M8 13v9M12 15v10M20 15v10M24 13v9" stroke="#2b1d0e" stroke-width="1.2" stroke-opacity="0.5"/>
-  </svg>`;
-}
-
-function svgAmethyst() {
-  return `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-    <polygon points="16,3 21,12 19,26 13,26 11,12" fill="#b967ff" stroke="#4a157a" stroke-width="1.3" stroke-linejoin="round"/>
-    <polygon points="16,3 21,12 16,15" fill="#e5b8ff"/>
-    <polygon points="9,11 13,16 12,27 7,25 6,16" fill="#9440e8" stroke="#4a157a" stroke-width="1.2" stroke-linejoin="round"/>
-    <polygon points="23,11 26,16 25,25 20,27 19,16" fill="#822bd6" stroke="#4a157a" stroke-width="1.2" stroke-linejoin="round"/>
-    <circle cx="15" cy="9" r="1.3" fill="#ffffff"/>
-  </svg>`;
-}
-
-function svgHoney() {
-  return `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-    <polygon points="16,3 28,9.5 16,16 4,9.5" fill="#ffd24c" stroke="#8f5400" stroke-width="1.3" stroke-linejoin="round"/>
-    <polygon points="4,9.5 16,16 16,29 4,22.5" fill="#f5a623" stroke="#8f5400" stroke-width="1.3" stroke-linejoin="round"/>
-    <polygon points="28,9.5 16,16 16,29 28,22.5" fill="#d9820b" stroke="#8f5400" stroke-width="1.3" stroke-linejoin="round"/>
-    <path d="M7 13v5a1.5 1.5 0 0 0 3 0v-3m11 1v6a1.5 1.5 0 0 0 3 0v-4" stroke="#fff3b0" stroke-width="1.6" stroke-linecap="round" fill="none"/>
-  </svg>`;
-}
-
-function svgBook() {
-  return `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-    <path d="M6 7c0-1.5 1.2-2.5 2.8-2.5H25v21H8.8C7.2 25.5 6 24.5 6 23V7z" fill="#7c3aed" stroke="#2e1065" stroke-width="1.4"/>
-    <path d="M8 23h17v4H8.5C7 27 6 26 6 24.8 6 23.8 6.8 23 8 23z" fill="#f5e6c8" stroke="#2e1065" stroke-width="1.3"/>
-    <rect x="10" y="7" width="11" height="4" rx="1" fill="#f5b942"/>
-    <path d="M16 14v8M13 17h6" stroke="#ff6b6b" stroke-width="2" stroke-linecap="round"/>
-  </svg>`;
-}
-
-function svgSword(blade, guard, hilt) {
-  return `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-    <path d="M25 4l3 3-13 13-3-3L25 4z" fill="${blade}" stroke="#1f242d" stroke-width="1.3" stroke-linejoin="round"/>
-    <path d="M10 15l7 7-2 2-7-7 2-2z" fill="${guard}" stroke="#1f242d" stroke-width="1.2"/>
-    <path d="M9 20l3 3-5 5-3-3 5-5z" fill="${hilt}" stroke="#1f242d" stroke-width="1.2"/>
-  </svg>`;
-}
-
-function svgPickaxe(head) {
-  return `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-    <path d="M7 8c6-3 14-2 19 4l-3 3c-4-4-9-5-14-3L7 8z" fill="${head}" stroke="#1f242d" stroke-width="1.3" stroke-linejoin="round"/>
-    <path d="M18 12l2 2-12 13-2-2 12-13z" fill="#8f5d38" stroke="#2b1d0e" stroke-width="1.2"/>
-  </svg>`;
-}
-
-function svgChestplate(fill, stroke) {
-  return `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-    <path d="M6 6h6l4 4 4-4h6l2 7-4 2v11H8V15l-4-2 2-7z" fill="${fill}" stroke="${stroke}" stroke-width="1.4" stroke-linejoin="round"/>
-    <path d="M12 13h8v6h-8z" fill="#ffffff" fill-opacity="0.18"/>
-  </svg>`;
-}
-
-function svgFood() {
-  return `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-    <path d="M11 11c2-2 8-2 10 0 3 3 2 14-5 16-7-2-8-13-5-16z" fill="#ff9f1c" stroke="#7a3e00" stroke-width="1.3"/>
-    <path d="M16 9c-1-3-4-4-6-3 1 2 3 3 6 3zm0 0c1-3 4-4 6-3-1 2-3 3-6 3z" fill="#4cc38a" stroke="#1b4d34" stroke-width="1.1"/>
-    <path d="M13 15h5M14 19h4" stroke="#fff3b0" stroke-width="1.4" stroke-linecap="round"/>
-  </svg>`;
-}
-
-function svgRedstone() {
-  return `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="10" width="22" height="14" rx="3" fill="#8f96a0" stroke="#363a40" stroke-width="1.4"/>
-    <rect x="13" y="5" width="6" height="8" rx="1.5" fill="#e03131" stroke="#5c0b0b" stroke-width="1.2"/>
-    <circle cx="10" cy="17" r="2.2" fill="#ff4d4d"/>
-    <circle cx="22" cy="17" r="2.2" fill="#ff4d4d"/>
-    <path d="M12 17h8" stroke="#ff4d4d" stroke-width="2"/>
-  </svg>`;
-}
-
-function svgAxolotl(body, gill) {
-  return `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-    <path d="M5 10l4 3m-5 3h4m-3 5l4-3M27 10l-4 3m5 3h-4m3 5l-4-3" stroke="${gill}" stroke-width="2.2" stroke-linecap="round"/>
-    <rect x="8" y="8" width="16" height="16" rx="6" fill="${body}" stroke="#4a2536" stroke-width="1.3"/>
-    <circle cx="12.5" cy="15" r="1.6" fill="#1a1a1a"/>
-    <circle cx="19.5" cy="15" r="1.6" fill="#1a1a1a"/>
-    <path d="M14 19c1.2 1.2 2.8 1.2 4 0" stroke="#4a2536" stroke-width="1.4" stroke-linecap="round" fill="none"/>
-  </svg>`;
-}
-
-function svgHorn() {
-  return `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-    <path d="M24 6c2 5 0 13-6 18-4 3-9 4-12 2 1-4 4-6 8-7 4-1 6-6 6-12l4-1z" fill="#cbb69d" stroke="#4a3b2c" stroke-width="1.4" stroke-linejoin="round"/>
-    <path d="M18 11l3 2M15 16l3 2M11 20l2 3" stroke="#6e5842" stroke-width="1.3" stroke-linecap="round"/>
-  </svg>`;
-}
-
-function svgIngot(fill, light, stroke) {
-  return `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-    <polygon points="10,9 22,9 27,21 5,21" fill="${fill}" stroke="${stroke}" stroke-width="1.4" stroke-linejoin="round"/>
-    <polygon points="11,11 21,11 23,16 9,16" fill="${light}"/>
-  </svg>`;
-}
-
-function svgStar() {
-  return `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-    <polygon points="16,3 19.5,12 29,12.5 21.5,18.5 24,28 16,22.5 8,28 10.5,18.5 3,12.5 12.5,12" fill="#f5b942" stroke="#7a4e00" stroke-width="1.3" stroke-linejoin="round"/>
-  </svg>`;
-}
-
-function getGroupIconSVG(groupName) {
-  const g = groupName.toLowerCase();
-  const whitePal = { top: "#f7f8fa", left: "#dfe3e8", right: "#c7cdd4", stroke: "#8f96a0" };
-
-  if (g.includes("дерев")) return svgOakLog("#6b4c2a", "#c89d66", "#8c6538");
-  if (g.includes("мед") || g.includes("мёд")) return svgHoney();
-  if (g.includes("аметист")) return svgAmethyst();
-  if (g.includes("стекл")) return svgCube(whitePal, "glass");
-  if (g.includes("шерст")) return svgCube(whitePal, "wool");
-  if (g.includes("глазур")) return svgCube(whitePal, "glazed");
-  if (g.includes("сух")) return svgCube(whitePal, "sand");
-  if (g.includes("бетон") || g.includes("керамик")) return svgCube(whitePal, "solid");
-  if (g.includes("квамп")) return svgCube({ top: "#fff3b0", left: "#f5d76e", right: "#d4b13b", stroke: "#7a5e00" }, "solid");
-  if (g.includes("камен")) return svgCube({ top: "#8c929a", left: "#6e747c", right: "#555a61", stroke: "#32353a" }, "solid");
-  if (g.includes("песч")) return svgCube({ top: "#ebe0b2", left: "#d6c88d", right: "#bfb073", stroke: "#7a6e3e" }, "sand");
-  if (g.includes("адск")) return svgCube({ top: "#8f3434", left: "#6e2222", right: "#521515", stroke: "#2b0808" }, "solid");
-  if (g.includes("механизм")) return svgRedstone();
-  if (g.includes("еда")) return svgFood();
-  if (g.includes("незерит") && g.includes("оруж")) return svgSword("#59515e", "#3d3740", "#704526");
-  if (g.includes("алмаз") && g.includes("оруж")) return svgSword("#4ce6d8", "#22a89c", "#704526");
-  if (g.includes("оруж")) return svgSword("#d8dee9", "#8f96a0", "#704526");
-  if (g.includes("незерит") && g.includes("брон")) return svgChestplate("#4f4854", "#1f1c21");
-  if (g.includes("брон")) return svgChestplate("#4ce6d8", "#156e66");
-  if (g.includes("аксолот")) return svgAxolotl("#ff9ec4", "#e04f8a");
-  if (g.includes("металл")) return svgIngot("#f5b942", "#ffe38f", "#7a4e00");
-  if (g.includes("книг")) return svgBook();
-  if (g.includes("рог")) return svgHorn();
-  if (g.includes("блок")) return svgCube({ top: "#7cb342", left: "#558b2f", right: "#33691e", stroke: "#1b3b0e" }, "solid");
-  return svgStar();
-}
 let REPO_FILES = null;
 const REPO_FILES_READY = fetch(["https:", "", ["api", "github", "com"].join("."), "repos", "ssenkoss", "RomeShop", "git", "trees", "main?recursive=1"].join("/"))
-
   .then(r => r.ok ? r.json() : null)
   .then(data => {
     if (!data || !Array.isArray(data.tree)) return;
@@ -604,7 +426,7 @@ const REPO_FILES_READY = fetch(["https:", "", ["api", "github", "com"].join(".")
     data.tree.forEach(node => {
       if (node.type === "blob" && node.path.endsWith(".png")) {
         const fileName = node.path.split("/").pop().toLowerCase();
-        if (!REPO_FILES.has(fileName) || node.path.startsWith("textures/")) {
+        if (!REPO_FILES.has(fileName) || node.path.startsWith("missing/")) {
           REPO_FILES.set(fileName, node.path);
         }
       }
@@ -662,6 +484,23 @@ function getTextureCandidates(rawName, isGroup) {
     return list;
   }
 
+  const mat = n.includes("алмаз") ? "diamond" : "netherite";
+  if (n.includes("меч")) return [`${mat}_sword.png`];
+  if (n.includes("кирк")) return [`${mat}_pickaxe.png`];
+  if (n.includes("топор")) return [`${mat}_axe.png`];
+  if (n.includes("лопат")) return [`${mat}_shovel.png`];
+  if (n.includes("мотыг")) return [`${mat}_hoe.png`];
+  if (n.includes("шлем")) return [`${mat}_helmet.png`];
+  if (n.includes("нагруд")) return [`${mat}_chestplate.png`];
+  if (n.includes("понож") || n.includes("штан")) return [`${mat}_leggings.png`];
+  if (n.includes("ботин")) return [`${mat}_boots.png`];
+  if (n.includes("трезуб")) return ["trident.png"];
+  if (n.includes("булав")) return ["mace.png"];
+  if (n.includes("арбалет")) return ["crossbow.png"];
+  if (n.includes("лук")) return ["bow.png"];
+  if (n.includes("щит")) return ["shield.png"];
+  if (n.includes("элитр")) return ["elytra.png"];
+
   if (n.includes("малахит") && n.includes("квамп")) list.push("verdant_froglight_side.png");
   else if (n.includes("охрист") && n.includes("квамп")) list.push("ochre_froglight_side.png");
   else if (n.includes("перламутр") && n.includes("квамп")) list.push("pearlescent_froglight_side.png");
@@ -669,13 +508,24 @@ function getTextureCandidates(rawName, isGroup) {
 
   if (n.includes("кальцит")) list.push("calcite.png");
   if (n.includes("булыж")) list.push("cobblestone.png");
+  if (n.includes("гранит")) list.push("granite.png");
+  if (n.includes("диорит")) list.push("diorite.png");
+  if (n.includes("андезит")) list.push("andesite.png");
+  if (n.includes("чернит")) list.push("blackstone.png");
+  if (n.includes("плачущ") && n.includes("обсидиан")) list.push("crying_obsidian.png");
+  if (n.includes("обсидиан")) list.push("obsidian.png");
+  if (n.includes("глубин") && n.includes("слан") && n.includes("уголь")) list.push("deepslate_coal_ore.png");
+  if (n.includes("угольн") && n.includes("руд")) list.push("coal_ore.png");
   if (n.includes("глубин") && n.includes("слан")) list.push("deepslate.png", "cobbled_deepslate.png");
   if (n.includes("камен")) list.push("stone.png");
-  if (n.includes("песчаник")) list.push("sandstone.png");
+  if (n.includes("гладк") && n.includes("песчан")) list.push("smooth_sandstone.png");
+  if (n.includes("песчан")) list.push("sandstone.png");
   if (n.includes("песок душ")) list.push("soul_sand.png");
   if (n.includes("песок")) list.push("sand.png");
+  if (n.includes("сгусток") && n.includes("магм")) list.push("magma_cream.png");
   if (n.includes("магм")) list.push("magma.png");
   if (n.includes("незер") && n.includes("кирпич")) list.push("nether_bricks.png");
+  if (n.includes("нарост")) list.push("nether_wart.png");
   if (n.includes("кварц")) list.push("quartz_block_side.png", "quartz.png");
 
   if (n.includes("изумруд") && n.includes("блок")) list.push("emerald_block.png");
@@ -695,11 +545,12 @@ function getTextureCandidates(rawName, isGroup) {
   if (n.includes("порш")) list.push("piston_side.png");
   if (n.includes("повторит")) list.push("repeater.png");
   if (n.includes("компарат")) list.push("comparator.png");
-  if (n.includes("воронка")) list.push("hopper.png");
+  if (n.includes("датчик")) list.push("daylight_detector_top.png");
+  if (n.includes("воронк")) list.push("hopper.png");
   if (n.includes("рычаг")) list.push("lever.png");
   if (n.includes("редстоун") && n.includes("факел")) list.push("redstone_torch.png");
-  if (n.includes("редстоун") || (n.includes("красн") && n.includes("пыл"))) list.push("redstone.png");
   if (n.includes("ламп")) list.push("redstone_lamp.png");
+  if (n.includes("редстоун") || (n.includes("красн") && n.includes("пыл"))) list.push("redstone.png");
   if (n.includes("мишен")) list.push("target_side.png");
   if (n.includes("динамит") || n.includes("тнт")) list.push("tnt_side.png");
   if (n.includes("слиз")) list.push("slime_block.png");
@@ -713,7 +564,8 @@ function getTextureCandidates(rawName, isGroup) {
   if (n.includes("акац")) list.push("acacia_log.png");
   if (n.includes("мангр")) list.push("mangrove_log.png");
   if (n.includes("вишн")) list.push("cherry_log.png");
-  if (n.includes("бамбук")) list.push("bamboo_block.png");
+  if (n.includes("бамбук")) list.push("bamboo.png", "bamboo_block.png");
+  if (n.includes("тростник")) list.push("sugar_cane.png");
   if (n.includes("багров")) list.push("crimson_stem.png");
   if (n.includes("искаж")) list.push("warped_stem.png");
 
@@ -723,7 +575,7 @@ function getTextureCandidates(rawName, isGroup) {
   if (n.includes("глазур") || (n.includes("керам") && col && !n.includes("обычн"))) {
     list.push(`${col || "white"}_glazed_terracotta.png`);
   }
-  if (n.includes("керам")) {
+  if (n.includes("керам") || n.includes("терракот")) {
     list.push(col ? `${col}_terracotta.png` : "terracotta.png");
   }
   if (n.includes("тонир") && n.includes("стекл")) list.push("tinted_glass.png");
@@ -734,9 +586,10 @@ function getTextureCandidates(rawName, isGroup) {
   else if (n.includes("друз") || n.includes("кластер")) list.push("amethyst_cluster.png");
   else if (n.includes("аметист")) list.push("amethyst_block.png");
 
-  if (n.includes("бутылоч") || n.includes("пузыр")) list.push("honey_bottle.png");
+  if (n.includes("бутылоч") && n.includes("мед")) list.push("honey_bottle.png");
   else if (n.includes("блок") && (n.includes("мед") || n.includes("мёд"))) list.push("honey_block_side.png");
-  else if (n.includes("сот")) list.push("honeycomb_block.png", "honeycomb.png");
+  else if (n.includes("блок") && n.includes("сот")) list.push("honeycomb_block.png");
+  else if (n.includes("сот")) list.push("honeycomb.png");
   else if (n.includes("улей")) list.push("beehive_front.png");
   else if (n.includes("гнезд")) list.push("bee_nest_front.png");
 
@@ -748,27 +601,35 @@ function getTextureCandidates(rawName, isGroup) {
   if (n.includes("аксолот")) list.push("axolotl_bucket.png");
   if (n.includes("рог")) list.push("goat_horn.png");
   if (n.includes("тотем")) list.push("totem_of_undying.png");
-  if (n.includes("элитр")) list.push("elytra.png");
-  if (n.includes("трезуб")) list.push("trident.png");
-  if (n.includes("булав")) list.push("mace.png");
-  if (n.includes("арбалет")) list.push("crossbow.png");
-  if (n.includes("лук")) list.push("bow.png");
-  if (n.includes("щит")) list.push("shield.png");
-  if (n.includes("фейерверк")) list.push("firework_rocket.png");
-  if (n.includes("эндер") && n.includes("жемч")) list.push("ender_pearl.png");
+  if (n.includes("пластинк")) list.push("music_disc_cat.png", "music_disc_13.png");
+  if (n.includes("фейерверк") || n.includes("фейрверк")) list.push("firework_rocket.png");
+  if (n.includes("зловещ") && n.includes("бутылоч")) list.push("ominous_bottle.png");
+  if (n.includes("гаст")) list.push("dried_ghast_hydration_0_front.png", "dried_ghast_front.png", "ghast_tear.png");
+  if (n.includes("сердце моря")) list.push("heart_of_the_sea.png");
+  if (n.includes("эндер сундук")) list.push("ender_chest.png");
+  if (n.includes("кастомн") && n.includes("свет")) list.push("light.png", "light_15.png");
+  if (n.includes("вихрев")) list.push("breeze_rod.png");
+  if (n.includes("заряд ветра")) list.push("wind_charge.png");
+  if (n.includes("чернильн")) list.push("glow_ink_sac.png");
+  if (n.includes("череп визер")) list.push("wither_skeleton_skull.png");
+  if (n.includes("жемч")) list.push("ender_pearl.png");
+  if (n.includes("зловещ") && n.includes("ключ")) list.push("ominous_trial_key.png");
+  if (n.includes("ключ испытаний")) list.push("trial_key.png");
+  if (n.includes("отделк")) list.push("rib_armor_trim_smithing_template.png", "coast_armor_trim_smithing_template.png");
+  if (n.includes("улучшен")) list.push("netherite_upgrade_smithing_template.png");
+  if (n.includes("пузырек опыта") || n.includes("пузырёк опыта") || n.includes("пузыр")) list.push("experience_bottle.png");
+  if (n.includes("звезда незера")) list.push("nether_star.png");
+  if (n.includes("маяк")) list.push("beacon.png");
+  if (n.includes("кожа")) list.push("leather.png");
+  if (n.includes("огнен") && n.includes("стерж")) list.push("blaze_rod.png");
+  if (n.includes("нитк")) list.push("string.png");
+  if (n.includes("визерская роза")) list.push("wither_rose.png");
+  if (n.includes("паутина")) list.push("cobweb.png");
+  if (n.includes("костн") && n.includes("блок")) list.push("bone_block_side.png");
 
-  const mat = n.includes("алмаз") ? "diamond" : "netherite";
-  if (n.includes("меч")) list.push(`${mat}_sword.png`);
-  if (n.includes("кирк")) list.push(`${mat}_pickaxe.png`);
-  if (n.includes("топор")) list.push(`${mat}_axe.png`);
-  if (n.includes("лопат")) list.push(`${mat}_shovel.png`);
-  if (n.includes("шлем")) list.push(`${mat}_helmet.png`);
-  if (n.includes("нагруд")) list.push(`${mat}_chestplate.png`);
-  if (n.includes("понож") || n.includes("штан")) list.push(`${mat}_leggings.png`);
-  if (n.includes("ботин")) list.push(`${mat}_boots.png`);
   if (n.includes("золот") && n.includes("морков")) list.push("golden_carrot.png");
   if (n.includes("морков")) list.push("carrot.png");
-  if (n.includes("зачар") && n.includes("яблок")) list.push("enchanted_golden_apple.png");
+  if (n.includes("зачар") && n.includes("яблок") || n.includes("чар яблок")) list.push("enchanted_golden_apple.png");
   if (n.includes("золот") && n.includes("яблок")) list.push("golden_apple.png");
   if (n.includes("яблок")) list.push("apple.png");
   if (n.includes("стейк") || n.includes("говяд")) list.push("cooked_beef.png");
@@ -781,9 +642,9 @@ function getTextureCandidates(rawName, isGroup) {
   if (n.includes("грибосвет")) list.push("shroomlight.png");
   if (n.includes("морск") && n.includes("фонар")) list.push("sea_lantern.png");
   if (n.includes("светокам")) list.push("glowstone.png");
+
   return list;
 }
-
 function getItemIconSVG(rawName, groupName, isGroup) {
   const baseCandidates = getTextureCandidates(rawName, isGroup);
   const fallbackSvg = `<svg viewBox="0 0 16 16" style="width:100%;height:100%"><rect x="2" y="2" width="12" height="12" rx="2" fill="#9b72cf"/><rect x="4" y="4" width="4" height="4" fill="#cbb2eb"/></svg>`;
@@ -798,14 +659,14 @@ function getItemIconSVG(rawName, groupName, isGroup) {
   }
   if (baseCandidates.length === 0) return fallbackSvg;
   const f = baseCandidates[0];
-return `<img src="missing/${f}" onerror="this.style.display='none'" alt="" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated;">`;
+  return `<img src="missing/${f}" onerror="this.style.display='none'" alt="" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated;">`;
 }
+
 let allItems = [];
 let cart = JSON.parse(localStorage.getItem("rome_cart_v4") || "[]");
 let activePromo = null;
 let cardState = {};
 let openGroups = {};
-
 
 function parseCSV(text) {
   const rows = [];
@@ -1078,7 +939,7 @@ function renderCatalog() {
     const jsGroup = groupName.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
     const isOpen = query.length > 0 ? true : !!openGroups[groupName];
     const previewNames = items.slice(0, 5).map(x => x.name).join(", ") + (items.length > 5 ? "..." : "");
-   const groupSvg = getItemIconSVG(groupName, groupName, true);
+    const groupSvg = getItemIconSVG(groupName, groupName, true);
 
     html += `
       <div class="group-tile ${isOpen ? "open" : ""}">
