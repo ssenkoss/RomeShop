@@ -185,7 +185,6 @@ header {
   align-items: center;
   justify-content: center;
   padding: 5px;
-  overflow: hidden;
 }
 .group-icon svg { width: 100%; height: 100%; display: block; }
 
@@ -428,7 +427,7 @@ const REPO_FILES_READY = fetch(["https:", "", ["api", "github", "com"].join(".")
     data.tree.forEach(node => {
       if (node.type === "blob" && node.path.endsWith(".png")) {
         const fileName = node.path.split("/").pop().toLowerCase();
-        if (!REPO_FILES.has(fileName) || node.path.startsWith("missing/")) {
+        if (!REPO_FILES.has(fileName) || node.path.startsWith("missing/") || node.path.startsWith("textures/")) {
           REPO_FILES.set(fileName, node.path);
         }
       }
@@ -437,9 +436,13 @@ const REPO_FILES_READY = fetch(["https:", "", ["api", "github", "com"].join(".")
   })
   .catch(() => {});
 
+function normYo(str) {
+  return (str || "").toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim();
+}
+
 function getTextureCandidates(rawName, groupName, isGroup) {
-  const n = (rawName || "").toLowerCase().trim();
-  const g = (groupName || "").toLowerCase().trim();
+  const n = normYo(rawName);
+  const g = normYo(groupName);
   const list = [];
 
   if (!isGroup && n) {
@@ -450,9 +453,9 @@ function getTextureCandidates(rawName, groupName, isGroup) {
     ["светло-сер", "light_gray"], ["светло сер", "light_gray"],
     ["светло-син", "light_blue"], ["светло син", "light_blue"], ["голуб", "light_blue"],
     ["бирюз", "cyan"], ["лайм", "lime"], ["пурпур", "magenta"], ["фиолет", "purple"],
-    ["розов", "pink"], ["оранж", "orange"], ["желт", "yellow"], ["жёлт", "yellow"],
-    ["зелен", "green"], ["зелён", "green"], ["син", "blue"], ["красн", "red"],
-    ["коричн", "brown"], ["черн", "black"], ["чёрн", "black"], ["сер", "gray"], ["бел", "white"]
+    ["розов", "pink"], ["оранж", "orange"], ["желт", "yellow"],
+    ["зелен", "green"], ["син", "blue"], ["красн", "red"],
+    ["коричн", "brown"], ["черн", "black"], ["сер", "gray"], ["бел", "white"]
   ];
   let col = null;
   for (const [ru, en] of COLORS) {
@@ -464,11 +467,11 @@ function getTextureCandidates(rawName, groupName, isGroup) {
     else if (n.includes("сух") && n.includes("бетон")) list.push("white_concrete_powder.png");
     else if (n.includes("бетон")) list.push("white_concrete.png");
     else if (n.includes("шерст")) list.push("white_wool.png");
-    else if (n.includes("обычн") && n.includes("керам")) list.push("terracotta.png");
-    else if (n.includes("керам")) list.push("white_glazed_terracotta.png", "terracotta.png");
-    else if (n.includes("стекл")) list.push("glass.png", "white_stained_glass.png");
+    else if (n.includes("обычн") && (n.includes("керам") || n.includes("терракот"))) list.push("terracotta.png");
+    else if (n.includes("керам") || n.includes("терракот")) list.push("white_glazed_terracotta.png");
+    else if (n.includes("стекл")) list.push("white_stained_glass.png");
     else if (n.includes("аметист")) list.push("amethyst_shard.png", "amethyst_block.png");
-    else if (n.includes("мед") || n.includes("мёд")) list.push("honey_block_side.png", "honey_bottle.png");
+    else if (n.includes("мед")) list.push("honey_block_side.png", "honey_bottle.png");
     else if (n.includes("механизм") || n.includes("редстоун")) list.push("observer_front.png", "repeater.png");
     else if (n.includes("книг")) list.push("enchanted_book.png");
     else if (n.includes("незерит") && n.includes("оруж")) list.push("netherite_sword.png");
@@ -482,7 +485,7 @@ function getTextureCandidates(rawName, groupName, isGroup) {
     else if (n.includes("квамп")) list.push("pearlescent_froglight_side.png", "ochre_froglight_side.png", "verdant_froglight_side.png");
     else if (n.includes("камен")) list.push("cobblestone.png", "stone.png", "deepslate.png");
     else if (n.includes("песч")) list.push("sand.png", "sandstone.png");
-    else if (n.includes("адск")) list.push("netherrack.png", "nether_bricks.png", "quartz_block_side.png");
+    else if (n.includes("адск") || n.includes("незер")) list.push("netherrack.png", "nether_bricks.png", "quartz_block_side.png");
     else if (n.includes("металл") || n.includes("ценн")) list.push("emerald.png", "diamond.png", "gold_ingot.png");
     else if (n.includes("проч")) list.push("totem_of_undying.png", "firework_rocket.png", "ender_pearl.png");
     return list;
@@ -500,12 +503,44 @@ function getTextureCandidates(rawName, groupName, isGroup) {
     list.push("goat_horn.png");
     return list;
   }
-
-  const mat = n.includes("алмаз") ? "diamond" : "netherite";
-  if (n.includes("копь") || n.includes("копье") || n.includes("копьё") || n.includes("пик")) {
-    list.push(`${mat}_spear.png`, "trident.png", `${mat}_sword.png`);
+  if (g.includes("стекл")) {
+    if (n.includes("тонир")) list.push("tinted_glass.png");
+    else if (n.includes("обычн") || n.includes("прозрач")) list.push("glass.png");
+    else list.push(col ? `${col}_stained_glass.png` : "glass.png");
     return list;
   }
+  if (g.includes("обычн") && (g.includes("керам") || g.includes("терракот"))) {
+    if (n.includes("обычн") && !col) list.push("terracotta.png");
+    else list.push(col ? `${col}_terracotta.png` : "terracotta.png");
+    return list;
+  }
+  if (g.includes("глазур") || g.includes("керам") || g.includes("терракот")) {
+    list.push(`${col || "white"}_glazed_terracotta.png`);
+    return list;
+  }
+  if (g.includes("сух") && g.includes("бетон")) {
+    list.push(`${col || "white"}_concrete_powder.png`);
+    return list;
+  }
+  if (g.includes("бетон")) {
+    list.push(`${col || "white"}_concrete.png`);
+    return list;
+  }
+  if (g.includes("шерст")) {
+    list.push(`${col || "white"}_wool.png`);
+    return list;
+  }
+
+  const mat = (n.includes("алмаз") || g.includes("алмаз")) ? "diamond" : "netherite";
+  if (n.includes("копь")) {
+    list.push(`${mat}_spear.png`, "spear.png", "trident.png");
+    return list;
+  }
+  if (n.includes("трезуб")) { list.push("trident.png"); return list; }
+  if (n.includes("булав")) { list.push("mace.png"); return list; }
+  if (n.includes("арбалет")) { list.push("crossbow.png", "crossbow_standby.png"); return list; }
+  if (n.includes("лук")) { list.push("bow.png"); return list; }
+  if (n.includes("щит")) { list.push("shield.png"); return list; }
   if (n.includes("меч")) { list.push(`${mat}_sword.png`); return list; }
   if (n.includes("кирк")) { list.push(`${mat}_pickaxe.png`); return list; }
   if (n.includes("топор")) { list.push(`${mat}_axe.png`); return list; }
@@ -515,35 +550,13 @@ function getTextureCandidates(rawName, groupName, isGroup) {
   if (n.includes("нагруд")) { list.push(`${mat}_chestplate.png`); return list; }
   if (n.includes("понож") || n.includes("штан")) { list.push(`${mat}_leggings.png`); return list; }
   if (n.includes("ботин")) { list.push(`${mat}_boots.png`); return list; }
-  if (n.includes("трезуб")) { list.push("trident.png"); return list; }
-  if (n.includes("булав")) { list.push("mace.png"); return list; }
-  if (n.includes("арбалет")) { list.push("crossbow_standby.png", "crossbow.png"); return list; }
-  if (n.includes("лук")) { list.push("bow.png"); return list; }
-  if (n.includes("щит")) { list.push("shield.png"); return list; }
   if (n.includes("элитр")) { list.push("elytra.png"); return list; }
 
-  if (n.includes("сгусток") && n.includes("магм")) list.push("magma_cream.png");
-  else if (n.includes("магм")) list.push("magma.png");
-
-  if (n.includes("редстоун") && n.includes("блок")) list.push("redstone_block.png");
-  else if (n.includes("редстоун") && n.includes("факел")) list.push("redstone_torch.png");
-  else if (n.includes("редстоун") || (n.includes("красн") && n.includes("пыл"))) list.push("redstone.png");
-
-  if (n.includes("датчик") && (n.includes("свет") || n.includes("дневн"))) list.push("daylight_detector_top.png", "daylight_detector_side.png");
-  if (n.includes("наблюдат")) list.push("observer_front.png");
-  if (n.includes("выбрасыват")) list.push("dropper_front.png");
-  if (n.includes("раздатчик")) list.push("dispenser_front.png");
-  if (n.includes("липк") && n.includes("порш")) list.push("sticky_piston_side.png", "piston_top_sticky.png");
-  if (n.includes("порш")) list.push("piston_side.png", "piston_top_normal.png");
-  if (n.includes("повторит")) list.push("repeater.png");
-  if (n.includes("компарат")) list.push("comparator.png");
-  if (n.includes("воронка")) list.push("hopper.png");
-  if (n.includes("рычаг")) list.push("lever.png");
-  if (n.includes("ламп")) list.push("redstone_lamp.png");
-  if (n.includes("мишен")) list.push("target_side.png");
-  if (n.includes("динамит") || n.includes("тнт")) list.push("tnt_side.png");
-  if (n.includes("слиз")) list.push("slime_block.png");
-  if (n.includes("скалк")) list.push("sculk_sensor_tendril_inactive.png");
+  if (n.includes("отделк")) list.push("silence_armor_trim_smithing_template.png", "spire_armor_trim_smithing_template.png", "ward_armor_trim_smithing_template.png");
+  if (n.includes("улучшен") && n.includes("незерит")) list.push("netherite_upgrade_smithing_template.png");
+  if (n.includes("зловещ") && n.includes("ключ")) list.push("ominous_trial_key.png", "trial_key.png");
+  if (n.includes("ключ")) list.push("trial_key.png");
+  if (n.includes("зловещ") && n.includes("бутыл")) list.push("ominous_bottle.png");
 
   if (n.includes("малахит") && n.includes("квамп")) list.push("verdant_froglight_side.png");
   else if (n.includes("охрист") && n.includes("квамп")) list.push("ochre_froglight_side.png");
@@ -553,24 +566,36 @@ function getTextureCandidates(rawName, groupName, isGroup) {
   if (n.includes("гранит")) list.push("granite.png");
   if (n.includes("диорит")) list.push("diorite.png");
   if (n.includes("андезит")) list.push("andesite.png");
-  if (n.includes("чернит")) list.push("blackstone.png");
-  if (n.includes("плачущ") && n.includes("обсидиан")) list.push("crying_obsidian.png");
-  if (n.includes("обсидиан")) list.push("obsidian.png");
   if (n.includes("кальцит")) list.push("calcite.png");
   if (n.includes("туф")) list.push("tuff.png");
   if (n.includes("булыж")) list.push("cobblestone.png");
-  if (n.includes("угольн") && n.includes("руд")) list.push("deepslate_coal_ore.png", "coal_ore.png");
+  if (n.includes("глубин") && n.includes("угол")) list.push("deepslate_coal_ore.png", "coal_ore.png");
   if (n.includes("глубин") && n.includes("слан")) list.push("deepslate.png", "cobbled_deepslate.png");
+  if (n.includes("чернит")) list.push("blackstone.png");
+  if (n.includes("плачущ") && n.includes("обсидиан")) list.push("crying_obsidian.png");
+  if (n.includes("обсидиан")) list.push("obsidian.png");
   if (n.includes("камен")) list.push("stone.png");
-  if (n.includes("гладк") && n.includes("песчаник")) list.push("sandstone_top.png", "smooth_sandstone.png");
-  if (n.includes("песчаник")) list.push("sandstone.png");
+
+  if (n.includes("гладк") && n.includes("песчаник")) list.push("sandstone_top.png", "sandstone.png");
+  else if (n.includes("резн") && n.includes("песчаник")) list.push("chiseled_sandstone.png", "sandstone.png");
+  else if (n.includes("красн") && n.includes("песчаник")) list.push("red_sandstone.png");
+  else if (n.includes("песчаник")) list.push("sandstone.png");
   if (n.includes("песок душ")) list.push("soul_sand.png");
   if (n.includes("почв") && n.includes("душ")) list.push("soul_soil.png");
+  if (n.includes("красн") && n.includes("песок")) list.push("red_sand.png");
   if (n.includes("песок")) list.push("sand.png");
+
+  if (n.includes("сгуст") && n.includes("магм")) list.push("magma_cream.png");
+  else if (n.includes("магм")) list.push("magma_block.png", "magma_cream.png");
   if (n.includes("незер") && n.includes("кирпич")) list.push("nether_bricks.png");
-  if (n.includes("незер") && n.includes("нарост")) list.push("nether_wart.png", "nether_wart_stage2.png");
-  if (n.includes("незер") && n.includes("улучш")) list.push("netherite_upgrade_smithing_template.png");
+  if (n.includes("незер") && n.includes("нарост")) list.push("nether_wart.png", "nether_wart_block.png");
+  if (n.includes("незер") && n.includes("звезд")) list.push("nether_star.png");
+  if (n.includes("незерак")) list.push("netherrack.png");
   if (n.includes("кварц")) list.push("quartz_block_side.png", "quartz.png");
+
+  if (n.includes("редстоун") && n.includes("блок")) list.push("redstone_block.png");
+  else if (n.includes("редстоун") && n.includes("факел")) list.push("redstone_torch.png");
+  else if (n.includes("редстоун") || (n.includes("красн") && n.includes("пыл"))) list.push("redstone.png");
 
   if (n.includes("изумруд") && n.includes("блок")) list.push("emerald_block.png");
   else if (n.includes("изумруд")) list.push("emerald.png");
@@ -579,14 +604,30 @@ function getTextureCandidates(rawName, groupName, isGroup) {
   if (n.includes("желез") && n.includes("блок")) list.push("iron_block.png");
   else if (n.includes("желез") && n.includes("слит")) list.push("iron_ingot.png");
   if (n.includes("алмаз") && n.includes("блок")) list.push("diamond_block.png");
-  else if (n.includes("алмаз")) list.push("diamond.png");
   if (n.includes("незерит") && n.includes("блок")) list.push("netherite_block.png");
   else if (n.includes("незерит") && n.includes("слит")) list.push("netherite_ingot.png");
+  if (n.includes("костн") && n.includes("блок")) list.push("bone_block_side.png", "bone_meal.png");
+
+  if (n.includes("датчик")) list.push("daylight_detector_top.png", "daylight_detector_inverted_top.png");
+  if (n.includes("наблюдат")) list.push("observer_front.png");
+  if (n.includes("выбрасыват")) list.push("dropper_front.png");
+  if (n.includes("раздатчик")) list.push("dispenser_front.png");
+  if (n.includes("липк") && n.includes("порш")) list.push("sticky_piston_side.png");
+  if (n.includes("порш")) list.push("piston_side.png");
+  if (n.includes("повторит")) list.push("repeater.png");
+  if (n.includes("компарат")) list.push("comparator.png");
+  if (n.includes("воронк")) list.push("hopper.png", "hopper_outside.png");
+  if (n.includes("рычаг")) list.push("lever.png");
+  if (n.includes("ламп")) list.push("redstone_lamp.png");
+  if (n.includes("мишен")) list.push("target_side.png");
+  if (n.includes("динамит") || n.includes("тнт")) list.push("tnt_side.png");
+  if (n.includes("слиз")) list.push("slime_block.png", "slime_ball.png");
+  if (n.includes("скалк")) list.push("sculk_sensor_tendril_inactive.png");
 
   if (n.includes("дуб") && n.includes("темн")) list.push("dark_oak_log.png");
   else if (n.includes("дуб")) list.push("oak_log.png");
-  if (n.includes("ел") || n.includes("ель") || n.includes("хво")) list.push("spruce_log.png");
-  if (n.includes("берез") || n.includes("берёз")) list.push("birch_log.png");
+  if (n.includes("ел") || n.includes("хво")) list.push("spruce_log.png");
+  if (n.includes("берез")) list.push("birch_log.png");
   if (n.includes("тропич")) list.push("jungle_log.png");
   if (n.includes("акац")) list.push("acacia_log.png");
   if (n.includes("мангр")) list.push("mangrove_log.png");
@@ -598,68 +639,49 @@ function getTextureCandidates(rawName, groupName, isGroup) {
   if (n.includes("сух") && n.includes("бетон")) list.push(`${col || "white"}_concrete_powder.png`);
   else if (n.includes("бетон")) list.push(`${col || "white"}_concrete.png`);
   if (n.includes("шерст")) list.push(`${col || "white"}_wool.png`);
-
-  if (g.includes("обычн") && g.includes("керам")) {
-    list.push(col ? `${col}_terracotta.png` : "terracotta.png");
-  } else if (g.includes("керам")) {
-    list.push(`${col || "white"}_glazed_terracotta.png`);
-  } else if (n.includes("глазур") || (n.includes("керам") && col && !n.includes("обычн"))) {
-    list.push(`${col || "white"}_glazed_terracotta.png`);
-  } else if (n.includes("керам") || n.includes("терракот")) {
+  if (n.includes("глазур")) list.push(`${col || "white"}_glazed_terracotta.png`);
+  else if (n.includes("керам") || n.includes("терракот")) {
     list.push(col ? `${col}_terracotta.png` : "terracotta.png");
   }
-
   if (n.includes("тонир") && n.includes("стекл")) list.push("tinted_glass.png");
-  else if (n.includes("обычн") && n.includes("стекл")) list.push("glass.png");
-  else if (n.includes("стекл") || g.includes("стекл")) list.push(col ? `${col}_stained_glass.png` : "glass.png");
+  else if (n.includes("стекл")) list.push(col ? `${col}_stained_glass.png` : "glass.png");
 
   if (n.includes("осколок") && n.includes("аметист")) list.push("amethyst_shard.png");
   else if (n.includes("цветущ") && n.includes("аметист")) list.push("budding_amethyst.png");
   else if (n.includes("друз") || n.includes("кластер")) list.push("amethyst_cluster.png");
   else if (n.includes("аметист")) list.push("amethyst_block.png");
 
-  if (n.includes("бутылоч") && n.includes("мед")) list.push("honey_bottle.png");
-  else if (n.includes("блок") && (n.includes("мед") || n.includes("мёд"))) list.push("honey_block_side.png");
-  else if (n.includes("пчел") && n.includes("сот")) list.push("honeycomb.png", "honeycomb_block.png");
+  if (n.includes("бутылоч") || (n.includes("пузыр") && n.includes("мед"))) list.push("honey_bottle.png");
+  else if (n.includes("пузыр") && n.includes("опыт")) list.push("experience_bottle.png");
+  else if (n.includes("блок") && n.includes("мед")) list.push("honey_block_side.png");
+  else if (n.includes("пчелин") && n.includes("сот")) list.push("honeycomb.png", "honeycomb_block.png");
   else if (n.includes("сот")) list.push("honeycomb_block.png", "honeycomb.png");
   else if (n.includes("улей")) list.push("beehive_front.png");
   else if (n.includes("гнезд")) list.push("bee_nest_front.png");
 
-  if (n.includes("зловещ") && n.includes("ключ")) list.push("ominous_trial_key.png", "trial_key.png");
-  if (n.includes("ключ")) list.push("trial_key.png");
-  if (n.includes("зловещ") && n.includes("бутылоч")) list.push("ominous_bottle.png");
-  if (n.includes("пузыр") && n.includes("опыт")) list.push("experience_bottle.png");
-  if (n.includes("высохш") && n.includes("гаст")) list.push("dried_ghast.png", "ghast_tear.png");
-  if (n.includes("сердц") && n.includes("мор")) list.push("heart_of_the_sea.png");
-  if (n.includes("эндер") && n.includes("сундук")) list.push("ender_chest.png", "obsidian.png");
-  if (n.includes("эндер") && n.includes("жемч")) list.push("ender_pearl.png");
-  if (n.includes("звезд") && n.includes("незер")) list.push("nether_star.png");
-  if (n.includes("маяк")) list.push("beacon.png");
-  if (n.includes("кож")) list.push("leather.png");
-  if (n.includes("огнен") && n.includes("стерж")) list.push("blaze_rod.png");
-  if (n.includes("вихрев") && n.includes("стерж")) list.push("breeze_rod.png");
-  if (n.includes("заряд") && n.includes("ветр")) list.push("wind_charge.png");
-  if (n.includes("нитк")) list.push("string.png");
-  if (n.includes("визер") && n.includes("роз")) list.push("wither_rose.png");
-  if (n.includes("паутин")) list.push("cobweb.png");
-  if (n.includes("костн") && n.includes("блок")) list.push("bone_block_side.png");
-  if (n.includes("светящ") && n.includes("чернил")) list.push("glow_ink_sac.png");
-  if (n.includes("чернил")) list.push("ink_sac.png");
-  if (n.includes("тростник")) list.push("sugar_cane.png");
-  if (n.includes("череп") && n.includes("визер")) list.push("wither_skeleton_skull.png", "coal_block.png");
-  if (n.includes("пластинк")) list.push("music_disc_cat.png", "music_disc_13.png");
-  if (n.includes("отделк")) list.push("ward_armor_trim_smithing_template.png");
-  if (n.includes("кастом") && n.includes("свет")) list.push("light.png", "glowstone.png");
-
-  if (n.includes("книг") || n.includes("починк") || n.includes("острот") || n.includes("эффектив") || n.includes("прочност") || n.includes("удач") || n.includes("шелков")) {
-    list.push("enchanted_book.png");
-  }
   if (n.includes("бирк")) list.push("name_tag.png");
   if (n.includes("седл")) list.push("saddle.png");
   if (n.includes("аксолот")) list.push("axolotl_bucket.png");
   if (n.includes("рог")) list.push("goat_horn.png");
   if (n.includes("тотем")) list.push("totem_of_undying.png");
+  if (n.includes("маяк")) list.push("beacon.png");
+  if (n.includes("сердц") && n.includes("мор")) list.push("heart_of_the_sea.png");
+  if (n.includes("пластинк")) list.push("music_disc_cat.png", "music_disc_pigstep.png", "music_disc_otherside.png");
+  if (n.includes("выс") && n.includes("гаст")) list.push("dried_ghast.png", "ghast_tear.png");
+  if (n.includes("кожа")) list.push("leather.png");
+  if (n.includes("нитк")) list.push("string.png");
+  if (n.includes("паутин")) list.push("cobweb.png");
+  if (n.includes("визер") && n.includes("роз")) list.push("wither_rose.png");
+  if (n.includes("череп") && n.includes("визер")) list.push("wither_skeleton_skull.png", "wither_rose.png");
+  if (n.includes("огнен") && n.includes("стерж")) list.push("blaze_rod.png");
+  if (n.includes("вихрев") && n.includes("стерж")) list.push("breeze_rod.png");
+  if (n.includes("заряд") && n.includes("ветр")) list.push("wind_charge.png");
+  if (n.includes("чернил") && n.includes("мешок")) list.push("glow_ink_sac.png", "ink_sac.png");
+  if (n.includes("тростник")) list.push("sugar_cane.png");
+  if (n.includes("эндер") && n.includes("сундук")) list.push("ender_chest.png", "ender_eye.png");
+  if (n.includes("эндер") && n.includes("жемч")) list.push("ender_pearl.png");
   if (n.includes("фейерверк")) list.push("firework_rocket.png");
+  if (n.includes("кастом") && n.includes("свет")) list.push("light.png", "glowstone.png");
 
   if (n.includes("золот") && n.includes("морков")) list.push("golden_carrot.png");
   if (n.includes("морков")) list.push("carrot.png");
@@ -676,7 +698,6 @@ function getTextureCandidates(rawName, groupName, isGroup) {
   if (n.includes("грибосвет")) list.push("shroomlight.png");
   if (n.includes("морск") && n.includes("фонар")) list.push("sea_lantern.png");
   if (n.includes("светокам")) list.push("glowstone.png");
-
   return list;
 }
 function getItemIconSVG(rawName, groupName, isGroup) {
@@ -686,15 +707,16 @@ function getItemIconSVG(rawName, groupName, isGroup) {
     for (const file of baseCandidates) {
       const exactPath = REPO_FILES.get(file.toLowerCase());
       if (exactPath) {
-        return `<img src="${exactPath}" alt="" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated;">`;
+        return `<img src="${exactPath}" alt="" style="width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;object-position:top;image-rendering:pixelated;">`;
       }
     }
     return fallbackSvg;
   }
   if (baseCandidates.length === 0) return fallbackSvg;
   const f = baseCandidates[0];
-  return `<img src="missing/${f}" onerror="this.style.display='none'" alt="" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated;">`;
+  return `<img src="missing/${f}" onerror="this.style.display='none'" alt="" style="width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;object-position:top;image-rendering:pixelated;">`;
 }
+
 let allItems = [];
 let cart = JSON.parse(localStorage.getItem("rome_cart_v4") || "[]");
 let activePromo = null;
