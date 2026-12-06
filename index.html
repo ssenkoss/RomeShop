@@ -478,8 +478,28 @@ function getTextureCandidates(rawName, groupName, isGroup) {
     if (n.includes(ru)) { col = en; break; }
   }
 
+  // Точные привязки названий из таблицы — выше общих правил (в т.ч. «медь» не должна ловиться как «мёд»)
+  const EXACT_MAP = {
+    "тропики": ["jungle_log.png"],
+    "тропическое дерево": ["jungle_log.png"],
+    "бледный дуб": ["pale_oak_log.png", "birch_log.png"],
+    "плотный лед": ["packed_ice.png", "blue_ice.png", "ice.png"],
+    "вощенный окисленный медный блок": ["waxed_oxidized_copper.png", "oxidized_copper.png"],
+    "окисленный медный блок": ["oxidized_copper.png", "waxed_oxidized_copper.png"],
+    "вощенный медный блок": ["waxed_copper_block.png", "copper_block.png"],
+    "блок мха": ["moss_block.png"],
+    "дерн": ["grass_block_side.png"],
+    "подзол": ["podzol_side.png"],
+    "кирпичи": ["bricks.png"],
+    "стекло": ["glass.png"],
+    "снег": ["snow.png"],
+    "сноп сена": ["hay_block_side.png"]
+  };
+  if (!isGroup && EXACT_MAP[n]) list.push(...EXACT_MAP[n]);
+
   if (isGroup) {
-    if (n.includes("дерев")) list.push("oak_log.png");
+    if (n === "блоки") list.push("grass_block_side.png", "stone.png");
+    else if (n.includes("дерев")) list.push("oak_log.png");
     else if (n.includes("сух") && n.includes("бетон")) list.push("white_concrete_powder.png");
     else if (n.includes("бетон")) list.push("white_concrete.png");
     else if (n.includes("шерст")) list.push("white_wool.png");
@@ -647,7 +667,7 @@ function getTextureCandidates(rawName, groupName, isGroup) {
   else if (/(^|\s)дуб/.test(n)) list.push("oak_log.png");
   if (/(^|\s)ел(ь|и|о|к)/.test(n) || n.includes("хво")) list.push("spruce_log.png");
   if (n.includes("берез")) list.push("birch_log.png");
-  if (n.includes("тропич")) list.push("jungle_log.png");
+  if (n.includes("тропич") || n.includes("тропики")) list.push("jungle_log.png");
   if (n.includes("акац")) list.push("acacia_log.png");
   if (n.includes("мангр")) list.push("mangrove_log.png");
   if (n.includes("вишн")) list.push("cherry_log.png");
@@ -671,9 +691,15 @@ function getTextureCandidates(rawName, groupName, isGroup) {
   else if (n.includes("друз") || n.includes("кластер")) list.push("amethyst_cluster.png");
   else if (n.includes("аметист")) list.push("amethyst_block.png");
 
+  // Медные/воскованные блоки — строго перед правилами про мёд («медь» не должна ловиться как «мед»)
+  if (n.includes("медн") || n.includes("вощен")) {
+    if (n.includes("окисл")) list.push("waxed_oxidized_copper.png", "oxidized_copper.png");
+    else if (n.includes("потемн")) list.push("weathered_copper.png");
+    else list.push("waxed_copper_block.png", "copper_block.png");
+  }
   if (n.includes("бутылоч") || (n.includes("пузыр") && n.includes("мед"))) list.push("honey_bottle.png");
   else if (n.includes("пузыр") && n.includes("опыт")) list.push("experience_bottle.png");
-  else if (n.includes("блок") && n.includes("мед")) list.push("honey_block_side.png");
+  else if (n.includes("блок") && n.includes("мед") && !n.includes("медн")) list.push("honey_block_side.png");
   else if (n.includes("пчелин") && n.includes("сот")) list.push("honeycomb.png", "honeycomb_block.png");
   else if (n.includes("сот")) list.push("honeycomb_block.png", "honeycomb.png");
   else if (n.includes("улей")) list.push("beehive_front.png");
@@ -809,6 +835,13 @@ function unitLabel(unit) {
   return "шт.";
 }
 
+// Предметы, которые не стакаются в инвентаре (стек/дабл для них недоступны)
+const NON_STACKABLE = ["тотем", "бессмерт"];
+function isNonStackable(name) {
+  const n = normYo(name);
+  return NON_STACKABLE.some(k => n.includes(k));
+}
+
 function formatQty(pieces) {
   if (pieces <= 0) return "0 шт.";
   const doubles = Math.floor(pieces / 3456);
@@ -847,7 +880,13 @@ function initCardState(item) {
       qty: item.stepQty
     };
   }
-  return cardState[item.id];
+  const st = cardState[item.id];
+  // Нестакающиеся предметы (тотем бессмертия и т.п.) — только «шт.»
+  if (isNonStackable(item.name)) {
+    if (st.unit !== "pcs") st.unit = "pcs";
+    if (st.qty < 1 || !Number.isFinite(st.qty)) st.qty = 1;
+  }
+  return st;
 }
 
 function getStepForUnit(item, unit) {
@@ -1062,8 +1101,9 @@ function renderCatalog() {
 
             <div class="unit-switch">
               <button type="button" class="unit-btn ${st.unit === "pcs" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'pcs', event)">шт.</button>
+              ${isNonStackable(item.name) ? "" : `
               <button type="button" class="unit-btn ${st.unit === "stack" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'stack', event)">стак</button>
-              <button type="button" class="unit-btn ${st.unit === "double" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'double', event)">дабл</button>
+              <button type="button" class="unit-btn ${st.unit === "double" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'double', event)">дабл</button>`}
             </div>
 
             <div class="p-actions">
