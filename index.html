@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="purple" data-anim="slow">
+<html lang="ru" data-theme="purple">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -70,6 +70,21 @@
   --mut: #94b0a8;
 }
 
+[data-theme="amethyst"] {
+  --bg: #150f1e;
+  --bg2: #1e162b;
+  --card: #281e39;
+  --card-hover: #322647;
+  --brd: #453360;
+  --acc: #a78bfa;
+  --acc-hover: #c4b5fd;
+  --acc-soft: rgba(167, 139, 250, 0.16);
+  --gold: #f0abfc;
+  --gold-hover: #f5ccfd;
+  --txt: #f5f2fb;
+  --mut: #a89bc0;
+}
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
@@ -104,17 +119,21 @@ header {
 
 .menu-wrap { position: relative; }
 .theme-menu {
-  display: none; position: absolute; right: 0; top: calc(100% + 8px);
+  position: absolute; right: 0; top: calc(100% + 8px);
   background: var(--bg2); border: 1px solid var(--brd); border-radius: 14px;
-  padding: 8px; min-width: 190px; z-index: 100; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+  padding: 8px; min-width: 210px; z-index: 100; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+  opacity: 0; visibility: hidden; transform: translateY(-6px) scale(0.97);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
 }
-.theme-menu.open { display: block; }
+.theme-menu.open { opacity: 1; visibility: visible; transform: none; }
 .theme-opt {
-  display: block; width: 100%; text-align: left; background: transparent;
-  border: none; color: var(--txt); padding: 9px 12px; border-radius: 9px;
-  cursor: pointer; font-size: 0.9rem; transition: background var(--t);
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  background: transparent; border: none; color: var(--txt); padding: 9px 12px;
+  border-radius: 9px; cursor: pointer; font-size: 0.9rem; transition: background var(--t), color var(--t);
 }
 .theme-opt:hover { background: var(--acc-soft); color: var(--acc-hover); }
+.theme-opt .dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); flex-shrink: 0; }
+.theme-opt.active { background: var(--acc-soft); font-weight: 700; }
 
 .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
 .search-input, .class-select, .txt-input {
@@ -296,9 +315,6 @@ header {
 .add-btn:hover { background: var(--acc-hover); }
 .add-btn.added { background: var(--ok); color: #0a1f14; }
 
-.panel { display: none; background: var(--bg2); border: 1px solid var(--brd); border-radius: var(--r); padding: 20px; }
-.panel.active { display: block; }
-
 .cart-list { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
 .cart-item {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -309,7 +325,6 @@ header {
 .cart-item-title { font-weight: 700; font-size: 0.98rem; }
 .cart-item-sub { font-size: 0.85rem; color: var(--mut); }
 
-.promo-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
 .summary-box {
   background: var(--card); border: 1px solid var(--brd); border-radius: 12px;
   padding: 14px 16px; margin-bottom: 14px;
@@ -338,6 +353,16 @@ header {
 }
 .toast.show { opacity: 1; transform: translateY(0); }
 
+.panel { display: none; background: var(--bg2); border: 1px solid var(--brd); border-radius: var(--r); padding: 20px; }
+.panel.active { display: block; animation: fadeUp 0.3s ease both; }
+.group-body, .p-card, .cart-item { animation: fadeUp 0.25s ease both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.add-btn:active, .primary-btn:active, .tab-btn:active { transform: scale(0.96); }
+.refresh-btn:hover { transform: rotate(15deg); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
 @media (max-width: 600px) {
   .groups-grid { grid-template-columns: 1fr; }
   .grid { grid-template-columns: 1fr; }
@@ -359,10 +384,11 @@ header {
       <div class="menu-wrap">
         <button type="button" class="menu-btn" onclick="toggleThemeMenu()" title="Выбор темы">⋮</button>
         <div class="theme-menu" id="theme-menu">
-          <button type="button" class="theme-opt" onclick="setTheme('purple')">Фиолетовая (по умолч.)</button>
-          <button type="button" class="theme-opt" onclick="setTheme('dark')">Тёмная классика</button>
-          <button type="button" class="theme-opt" onclick="setTheme('emerald')">Изумрудная</button>
-          <button type="button" class="theme-opt" onclick="setTheme('light')">Светлая</button>
+          <button type="button" class="theme-opt" data-theme-name="purple" onclick="setTheme('purple')"><span class="dot" style="background:#9b72cf"></span>Фиолетовая (по умолч.)</button>
+          <button type="button" class="theme-opt" data-theme-name="dark" onclick="setTheme('dark')"><span class="dot" style="background:#6c8eef"></span>Тёмная классика</button>
+          <button type="button" class="theme-opt" data-theme-name="emerald" onclick="setTheme('emerald')"><span class="dot" style="background:#34c78b"></span>Изумрудная</button>
+          <button type="button" class="theme-opt" data-theme-name="amethyst" onclick="setTheme('amethyst')"><span class="dot" style="background:#a78bfa"></span>Аметистовая</button>
+          <button type="button" class="theme-opt" data-theme-name="light" onclick="setTheme('light')"><span class="dot" style="background:#f4f2f8"></span>Светлая</button>
         </div>
       </div>
     </nav>
@@ -385,11 +411,6 @@ header {
       <button type="button" class="danger-btn" onclick="clearCart()">Очистить корзину</button>
     </div>
     <div id="cart-items" class="cart-list"></div>
-    <div class="promo-row">
-      <input type="text" id="promo-input" class="txt-input" placeholder="Промокод (например, ROME10)">
-      <button type="button" class="tab-btn" onclick="applyPromo()">Применить</button>
-    </div>
-    <div id="promo-msg" style="font-size:0.88rem; margin-bottom:10px; color:var(--ok);"></div>
     <div id="cart-summary" class="summary-box"></div>
     <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
       <input type="text" id="order-nick" class="txt-input" placeholder="Ваш игровой ник" style="flex:1; min-width:200px;">
@@ -412,12 +433,6 @@ header {
 <script>
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRmk_APF1n34WRVz7PIr7wVSwkt0EyWAso-fhFf_IGS09MKpzl_CRK1i4I7SdADdON_KGKA5KaFFe_W/pub?gid=758007461&single=true&output=csv";
 const SUGGESTIONS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby87PwQh_tNiRznQPdb-WCmp4xPYWdUZjM3ftyUKG3wlFJ9ivrtGwxddINsyrCdTX2u/exec";
-
-const PROMOCODES = {
-  "ROME10": 10,
-  "START": 5,
-  "VIP20": 20
-};
 
 let REPO_FILES = null;
 const REPO_FILES_READY = fetch(["https:", "", ["api", "github", "com"].join("."), "repos", "ssenkoss", "RomeShop", "git", "trees", "main?recursive=1"].join("/"))
@@ -722,7 +737,6 @@ function getTextureCandidates(rawName, groupName, isGroup) {
 
 let allItems = [];
 let cart = JSON.parse(localStorage.getItem("rome_cart_v4") || "[]");
-let activePromo = null;
 let cardState = {};
 let openGroups = {};
 
@@ -1149,7 +1163,6 @@ function removeFromCart(itemId) {
 
 function clearCart() {
   cart = [];
-  activePromo = null;
   saveCart();
   updateCartBadge();
   renderCatalog();
@@ -1164,27 +1177,6 @@ function saveCart() {
 function updateCartBadge() {
   const badge = document.getElementById("cart-count");
   if (badge) badge.textContent = cart.length;
-}
-
-function applyPromo() {
-  const input = document.getElementById("promo-input");
-  const msgEl = document.getElementById("promo-msg");
-  if (!input) return;
-  const code = input.value.trim().toUpperCase();
-  if (PROMOCODES[code]) {
-    activePromo = { code: code, discount: PROMOCODES[code] };
-    if (msgEl) {
-      msgEl.style.color = "var(--ok)";
-      msgEl.textContent = `Промокод ${code} применён: скидка ${PROMOCODES[code]}%`;
-    }
-  } else {
-    activePromo = null;
-    if (msgEl) {
-      msgEl.style.color = "var(--err)";
-      msgEl.textContent = "Промокод не найден";
-    }
-  }
-  renderCart();
 }
 
 function renderCart() {
@@ -1223,13 +1215,11 @@ function renderCart() {
     `;
   }).join("");
 
-  const discountVal = activePromo ? (subtotal * activePromo.discount / 100) : 0;
-  const finalTotal = Math.round((subtotal - discountVal) * 100) / 100;
+  const finalTotal = Math.round(subtotal * 100) / 100;
 
   sumEl.innerHTML = `
     <div class="sum-line"><span>Позиций в заказе:</span><span>${cart.length}</span></div>
-    <div class="sum-line"><span>Сумма без скидки:</span><span>${Math.round(subtotal * 100) / 100} ар</span></div>
-    ${activePromo ? `<div class="sum-line" style="color:var(--ok);"><span>Скидка (${activePromo.code} −${activePromo.discount}%):</span><span>−${Math.round(discountVal * 100) / 100} ар</span></div>` : ""}
+    <div class="sum-line"><span>Сумма:</span><span>${Math.round(subtotal * 100) / 100} ар</span></div>
     <div class="sum-line sum-total"><span>Итого:</span><span>${finalTotal} ар${hasUnpriced ? " + позиции без цены" : ""}</span></div>
   `;
 }
@@ -1253,11 +1243,7 @@ function copyOrder() {
     lines.push(`${idx + 1}. ${c.name} — ${formatQty(c.pieces)} (${costLabel})`);
   });
 
-  const discountVal = activePromo ? (subtotal * activePromo.discount / 100) : 0;
-  const finalTotal = Math.round((subtotal - discountVal) * 100) / 100;
-  if (activePromo) {
-    lines.push(`Промокод: ${activePromo.code} (-${activePromo.discount}%)`);
-  }
+  const finalTotal = Math.round(subtotal * 100) / 100;
   lines.push(`Итого: ${finalTotal} ар`);
 
   navigator.clipboard.writeText(lines.join("\n")).then(() => {
@@ -1291,8 +1277,16 @@ function toggleThemeMenu() {
 function setTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
   localStorage.setItem("rome_theme", theme);
+  syncThemeUI();
   const menu = document.getElementById("theme-menu");
   if (menu) menu.classList.remove("open");
+}
+
+function syncThemeUI() {
+  const current = document.documentElement.getAttribute("data-theme");
+  document.querySelectorAll(".theme-opt").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.themeName === current);
+  });
 }
 
 document.addEventListener("click", e => {
@@ -1348,8 +1342,7 @@ async function sendSuggestion() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  const savedTheme = localStorage.getItem("rome_theme") || "purple";
-  document.documentElement.setAttribute("data-theme", savedTheme);
+  setTheme(localStorage.getItem("rome_theme") || "purple");
   loadCatalog();
   renderCart();
 });
