@@ -193,20 +193,23 @@ header {
   gap: 11px;
   min-width: 0;
 }
-.group-icon {
-  width: 40px;
-  height: 40px;
+.group-icon, .p-icon {
   flex-shrink: 0;
-  border-radius: 11px;
-  background: var(--acc-soft);
   border: 1px solid var(--brd);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 5px;
   overflow: hidden;
 }
-.group-icon svg, .group-icon img { width: 100%; height: 100%; display: block; }
+.group-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--acc-soft);
+  padding: 5px;
+}
+.group-icon svg, .group-icon img,
+.p-icon svg, .p-icon img { width: 100%; height: 100%; display: block; }
 
 .group-title { font-size: 1.12rem; font-weight: 800; color: var(--txt); }
 .group-count { font-size: 0.8rem; color: var(--mut); margin-top: 2px; }
@@ -250,14 +253,11 @@ header {
 .p-card:hover { background: var(--card-hover); border-color: var(--acc); transform: translateY(-2px); }
 
 .p-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-.p-class {
-  display: inline-block; font-size: 0.74rem; color: var(--acc-hover);
-  background: var(--acc-soft); padding: 2px 8px; border-radius: 6px;
+.p-class, .lot-badge {
+  display: inline-block; font-size: 0.74rem; padding: 2px 8px; border-radius: 6px;
 }
-.lot-badge {
-  display: inline-block; font-size: 0.74rem; color: var(--gold);
-  background: rgba(245, 185, 66, 0.14); padding: 2px 8px; border-radius: 6px; font-weight: 600;
-}
+.p-class { color: var(--acc-hover); background: var(--acc-soft); }
+.lot-badge { color: var(--gold); background: rgba(245, 185, 66, 0.14); font-weight: 600; }
 
 .p-name-row {
   display: flex;
@@ -269,24 +269,19 @@ header {
 .p-icon {
   width: 34px;
   height: 34px;
-  flex-shrink: 0;
   border-radius: 9px;
   background: var(--bg2);
-  border: 1px solid var(--brd);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   padding: 4px;
-  overflow: hidden;
 }
-.p-icon svg, .p-icon img { width: 100%; height: 100%; display: block; }
 
 .p-price { font-size: 0.92rem; color: var(--gold); font-weight: 600; margin-top: 6px; }
 .p-price.no-price { color: var(--mut); font-weight: 500; }
 
+.unit-switch, .qty-box {
+  background: var(--bg2); border: 1px solid var(--brd); border-radius: 10px;
+}
 .unit-switch {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
-  background: var(--bg2); padding: 4px; border-radius: 10px; border: 1px solid var(--brd);
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px;
 }
 .unit-switch.single { grid-template-columns: 1fr; }
 .unit-switch.single .unit-btn { width: 100%; }
@@ -298,10 +293,7 @@ header {
 .unit-btn.active { background: var(--acc); color: #fff; }
 
 .p-actions { display: flex; align-items: center; gap: 8px; }
-.qty-box {
-  display: flex; align-items: center; background: var(--bg2);
-  border: 1px solid var(--brd); border-radius: 10px; overflow: hidden;
-}
+.qty-box { display: flex; align-items: center; overflow: hidden; }
 .qty-btn {
   background: transparent; border: none; color: var(--txt); width: 30px; height: 34px;
   font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: background var(--t);
@@ -318,19 +310,18 @@ header {
 .add-btn.added { background: var(--ok); color: #0a1f14; }
 
 .cart-list { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+.cart-item, .summary-box {
+  background: var(--card); border: 1px solid var(--brd); border-radius: 12px;
+}
 .cart-item {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 10px; background: var(--card); border: 1px solid var(--brd);
-  border-radius: 12px; padding: 12px 14px;
+  gap: 10px; padding: 12px 14px;
 }
 .cart-item-info { flex: 1; min-width: 200px; }
 .cart-item-title { font-weight: 700; font-size: 0.98rem; }
 .cart-item-sub { font-size: 0.85rem; color: var(--mut); }
 
-.summary-box {
-  background: var(--card); border: 1px solid var(--brd); border-radius: 12px;
-  padding: 14px 16px; margin-bottom: 14px;
-}
+.summary-box { padding: 14px 16px; margin-bottom: 14px; }
 .sum-line { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.95rem; }
 .sum-total { font-size: 1.15rem; font-weight: 800; color: var(--gold); border-top: 1px solid var(--brd); padding-top: 8px; margin-top: 6px; }
 
@@ -366,8 +357,7 @@ header {
 }
 
 @media (max-width: 600px) {
-  .groups-grid { grid-template-columns: 1fr; }
-  .grid { grid-template-columns: 1fr; }
+  .groups-grid, .grid { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -437,7 +427,7 @@ const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRmk_APF1
 const SUGGESTIONS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby87PwQh_tNiRznQPdb-WCmp4xPYWdUZjM3ftyUKG3wlFJ9ivrtGwxddINsyrCdTX2u/exec";
 
 let REPO_FILES = null;
-const REPO_FILES_READY = fetch(["https:", "", ["api", "github", "com"].join("."), "repos", "ssenkoss", "RomeShop", "git", "trees", "main?recursive=1"].join("/"))
+fetch(["https:", "", ["api", "github", "com"].join("."), "repos", "ssenkoss", "RomeShop", "git", "trees", "main?recursive=1"].join("/"))
   .then(r => r.ok ? r.json() : null)
   .then(data => {
     if (!data || !Array.isArray(data.tree)) return;
@@ -746,7 +736,8 @@ function getTextureCandidates(rawName, groupName, isGroup) {
   if (n.includes("морск") && n.includes("фонар")) list.push("sea_lantern.png");
   return list;
 }
-  function getItemIconSVG(rawName, groupName, isGroup) {
+
+function getItemIconSVG(rawName, groupName, isGroup) {
   const baseCandidates = getTextureCandidates(rawName, groupName, isGroup);
   const fallbackSvg = `<svg viewBox="0 0 16 16" style="width:100%;height:100%"><rect x="2" y="2" width="12" height="12" rx="2" fill="#9b72cf"/><rect x="4" y="4" width="4" height="4" fill="#cbb2eb"/></svg>`;
   if (REPO_FILES) {
@@ -763,16 +754,29 @@ function getTextureCandidates(rawName, groupName, isGroup) {
   return `<img src="missing/${f}" onerror="this.style.display='none'" alt="" style="width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;object-position:top;image-rendering:pixelated;">`;
 }
 
+const STACK_SIZE = 64;
+const DOUBLE_SIZE = STACK_SIZE * 54;
+
 let allItems = [];
 let cart = JSON.parse(localStorage.getItem("rome_cart_v4") || "[]");
-let cardState = {};
-let openGroups = {};
+const cardState = {};
+const openGroups = {};
+
+const findItem = id => allItems.find(item => item.id === id);
+const roundPrice = value => Math.round(value * 100) / 100;
 
 function parseCSV(text) {
   const rows = [];
   let row = [];
   let field = "";
   let inQuotes = false;
+
+  const finishRow = () => {
+    row.push(field.trim());
+    rows.push(row);
+    row = [];
+    field = "";
+  };
 
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
@@ -787,38 +791,29 @@ function parseCSV(text) {
       } else {
         field += ch;
       }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(field.trim());
+      field = "";
+    } else if (ch === '\r' && next === '\n') {
+      finishRow();
+      i++;
+    } else if (ch === '\n' || ch === '\r') {
+      finishRow();
     } else {
-      if (ch === '"') {
-        inQuotes = true;
-      } else if (ch === ',') {
-        row.push(field.trim());
-        field = "";
-      } else if (ch === '\r' && next === '\n') {
-        row.push(field.trim());
-        rows.push(row);
-        row = [];
-        field = "";
-        i++;
-      } else if (ch === '\n' || ch === '\r') {
-        row.push(field.trim());
-        rows.push(row);
-        row = [];
-        field = "";
-      } else {
-        field += ch;
-      }
+      field += ch;
     }
   }
-  if (field.length > 0 || row.length > 0) {
-    row.push(field.trim());
-    rows.push(row);
-  }
+  if (field.length > 0 || row.length > 0) finishRow();
   return rows;
 }
 
+const UNIT_PIECES = { double: DOUBLE_SIZE, stack: STACK_SIZE, pcs: 1 };
+const UNIT_LABELS = { double: "дабл", stack: "стак", pcs: "шт." };
+
 function normalizeUnit(u) {
-  if (!u) return "stack";
-  const s = u.toLowerCase();
+  const s = (u || "").toLowerCase();
   if (s.includes("дабл") || s.includes("double")) return "double";
   if (s.includes("стак") || s.includes("stack")) return "stack";
   if (s.includes("шт") || s.includes("ед") || s.includes("pcs")) return "pcs";
@@ -826,15 +821,11 @@ function normalizeUnit(u) {
 }
 
 function unitToPieces(unit) {
-  if (unit === "double") return 3456;
-  if (unit === "stack") return 64;
-  return 1;
+  return UNIT_PIECES[unit] || 1;
 }
 
 function unitLabel(unit) {
-  if (unit === "double") return "дабл";
-  if (unit === "stack") return "стак";
-  return "шт.";
+  return UNIT_LABELS[unit] || "шт.";
 }
 
 // Предметы с максимальным размером стака = 1: для них доступна только покупка поштучно.
@@ -848,34 +839,32 @@ const NON_STACKABLE_NAMES = [
 ];
 
 function isNonStackable(itemOrName, groupName, itemClass) {
-  const isItem = itemOrName && typeof itemOrName === "object";
-  const name = isItem ? itemOrName.name : itemOrName;
-  const group = isItem ? itemOrName.group : groupName;
-  const cls = isItem ? itemOrName.itemClass : itemClass;
-  const n = normYo(name);
-  const g = normYo(group);
-  const c = normYo(cls);
+  const item = (itemOrName && typeof itemOrName === "object")
+    ? itemOrName
+    : { name: itemOrName, group: groupName, itemClass };
+  const n = normYo(item.name);
+  const g = normYo(item.group);
+  const c = normYo(item.itemClass);
 
-  if (NON_STACKABLE_CLASSES.some(k => c.includes(k))) return true;
-  if (NON_STACKABLE_GROUPS.some(k => g.includes(k))) return true;
-  if (NON_STACKABLE_NAMES.some(k => n.includes(k))) return true;
-  // Зловещая бутылочка (зелье) не стакается, в отличие от «зловещего ключа».
-  if (n.includes("зловещ") && n.includes("бутыл")) return true;
-  return false;
+  return NON_STACKABLE_CLASSES.some(k => c.includes(k))
+    || NON_STACKABLE_GROUPS.some(k => g.includes(k))
+    || NON_STACKABLE_NAMES.some(k => n.includes(k))
+    // Зловещая бутылочка (зелье) не стакается, в отличие от «зловещего ключа».
+    || (n.includes("зловещ") && n.includes("бутыл"));
 }
 
-function formatQty(pieces, maxStack = 64) {
+function formatQty(pieces, maxStack = STACK_SIZE) {
   if (pieces <= 0) return "0 шт.";
   if (maxStack <= 1) return `${pieces} шт.`;
-  const doubles = Math.floor(pieces / 3456);
-  const remAfterD = pieces % 3456;
-  const stacks = Math.floor(remAfterD / 64);
-  const pcs = remAfterD % 64;
+  const doubles = Math.floor(pieces / DOUBLE_SIZE);
+  const remainder = pieces % DOUBLE_SIZE;
+  const stacks = Math.floor(remainder / STACK_SIZE);
+  const pcs = remainder % STACK_SIZE;
 
   const parts = [];
-  if (doubles > 0) parts.push(`${doubles} дабл`);
-  if (stacks > 0) parts.push(`${stacks} стак`);
-  if (pcs > 0) parts.push(`${pcs} шт.`);
+  if (doubles) parts.push(`${doubles} дабл`);
+  if (stacks) parts.push(`${stacks} стак`);
+  if (pcs) parts.push(`${pcs} шт.`);
   return parts.join(" ");
 }
 
@@ -906,28 +895,37 @@ function initCardState(item) {
   const st = cardState[item.id];
   // Нестакающиеся предметы (броня, оружие, инструменты, тотем, элитры и т.п.) — только «шт.»
   if (isNonStackable(item)) {
-    if (st.unit !== "pcs") st.unit = "pcs";
-    if (st.qty < 1 || !Number.isFinite(st.qty)) st.qty = 1;
+    st.unit = "pcs";
+    if (!Number.isFinite(st.qty) || st.qty < 1) st.qty = 1;
   }
   return st;
 }
 
 function getStepForUnit(item, unit) {
   if (isNonStackable(item)) return 1;
-  const minPieces = item.minPieces;
   const uPieces = unitToPieces(unit);
-  if (minPieces <= uPieces) return 1;
-  return Math.max(1, Math.ceil(minPieces / uPieces));
+  return item.minPieces <= uPieces ? 1 : Math.ceil(item.minPieces / uPieces);
+}
+
+function parseCellNumber(value) {
+  return parseFloat((value == null ? "" : String(value)).replace(",", ".").trim());
+}
+
+function setCatalogStatus(message, isError = false) {
+  const el = document.getElementById("catalog-status");
+  if (!el) return;
+  if (!message) {
+    el.style.display = "none";
+    return;
+  }
+  el.style.display = "block";
+  el.className = isError ? "status-banner err" : "status-banner";
+  el.textContent = message;
 }
 
 async function loadCatalog() {
-  const statusEl = document.getElementById("catalog-status");
   const container = document.getElementById("catalog-container");
-  if (statusEl) {
-    statusEl.style.display = "block";
-    statusEl.className = "status-banner";
-    statusEl.textContent = "Загрузка ассортимента...";
-  }
+  setCatalogStatus("Загрузка ассортимента...");
   if (container) container.innerHTML = "";
 
   try {
@@ -951,15 +949,11 @@ async function loadCatalog() {
         continue;
       }
 
-      const qtyRaw = (r[1] || "").replace(",", ".").trim();
-      const rawStepQty = (qtyRaw !== "" && !isNaN(parseFloat(qtyRaw)) && parseFloat(qtyRaw) > 0)
-        ? parseFloat(qtyRaw)
-        : 1;
+      const qty = parseCellNumber(r[1]);
+      const rawStepQty = qty > 0 ? qty : 1;
       const rawStepUnit = normalizeUnit(r[2] || "стак");
-
-      const priceRaw = (r[3] || "").replace(",", ".").trim();
-      const hasPrice = priceRaw !== "" && !isNaN(parseFloat(priceRaw));
-      const priceVal = hasPrice ? parseFloat(priceRaw) : 0;
+      const priceVal = parseCellNumber(r[3]);
+      const hasPrice = !Number.isNaN(priceVal);
       const rawPriceUnit = normalizeUnit(r[4] || "стак");
       const itemClass = (r[5] || "").trim() || "Без класса";
 
@@ -970,39 +964,33 @@ async function loadCatalog() {
       const stepUnit = nonStackable ? "pcs" : rawStepUnit;
       const minPieces = Math.round(stepQty * unitToPieces(stepUnit));
       const priceUnit = nonStackable ? "pcs" : rawPriceUnit;
-      const pricePerPiece = hasPrice ? (priceVal / unitToPieces(priceUnit)) : 0;
+      const pricePerPiece = hasPrice ? priceVal / unitToPieces(priceUnit) : 0;
 
       const item = {
         id: "item_" + (idCounter++),
         name: rawName,
         group: currentGroup,
-        stepQty: stepQty,
-        stepUnit: stepUnit,
-        minPieces: minPieces,
-        maxStack: nonStackable ? 1 : 64,
-        priceVal: priceVal,
-        priceUnit: priceUnit,
-        hasPrice: hasPrice,
-        pricePerPiece: pricePerPiece,
-        itemClass: itemClass
+        stepQty,
+        stepUnit,
+        minPieces,
+        maxStack: nonStackable ? 1 : STACK_SIZE,
+        hasPrice,
+        pricePerPiece,
+        itemClass
       };
 
       parsed.push(item);
-      cardState[item.id] = { unit: item.stepUnit, qty: item.stepQty };
+      initCardState(item);
     }
 
     allItems = parsed;
-    if (statusEl) statusEl.style.display = "none";
+    setCatalogStatus("");
     populateClassFilter();
     renderCatalog();
     updateCartBadge();
   } catch (err) {
     console.error("Ошибка загрузки CSV:", err);
-    if (statusEl) {
-      statusEl.style.display = "block";
-      statusEl.className = "status-banner err";
-      statusEl.textContent = `Не удалось загрузить таблицу (${err.message}). Проверьте интернет или публикацию таблицы.`;
-    }
+    setCatalogStatus(`Не удалось загрузить таблицу (${err.message}). Проверьте интернет или публикацию таблицы.`, true);
   }
 }
 
@@ -1023,7 +1011,7 @@ function toggleGroup(groupName) {
 
 function setCardUnit(itemId, unit, evt) {
   if (evt) evt.stopPropagation();
-  const item = allItems.find(x => x.id === itemId);
+  const item = findItem(itemId);
   if (!item) return;
   const st = initCardState(item);
   const safeUnit = isNonStackable(item) ? "pcs" : unit;
@@ -1034,7 +1022,7 @@ function setCardUnit(itemId, unit, evt) {
 
 function changeCardQty(itemId, dir, evt) {
   if (evt) evt.stopPropagation();
-  const item = allItems.find(x => x.id === itemId);
+  const item = findItem(itemId);
   if (!item) return;
   const st = initCardState(item);
   const step = getStepForUnit(item, st.unit);
@@ -1046,9 +1034,7 @@ function changeCardQty(itemId, dir, evt) {
 function calcDisplayPrice(item, unit) {
   if (!item.hasPrice) return "Цена не указана";
   const safeUnit = isNonStackable(item) ? "pcs" : unit;
-  const raw = item.pricePerPiece * unitToPieces(safeUnit);
-  const rounded = Math.round(raw * 100) / 100;
-  return `${rounded} ар / ${unitLabel(safeUnit)}`;
+  return `${roundPrice(item.pricePerPiece * unitToPieces(safeUnit))} ар / ${unitLabel(safeUnit)}`;
 }
 
 function renderCatalog() {
@@ -1081,7 +1067,7 @@ function renderCatalog() {
   groupsMap.forEach((items, groupName) => {
     const safeGroup = escapeHtml(groupName);
     const jsGroup = groupName.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-    const isOpen = query.length > 0 ? true : !!openGroups[groupName];
+    const isOpen = query.length > 0 || !!openGroups[groupName];
     const previewNames = items.slice(0, 5).map(x => x.name).join(", ") + (items.length > 5 ? "..." : "");
     const groupSvg = getItemIconSVG(groupName, groupName, true);
 
@@ -1161,66 +1147,45 @@ function renderCatalog() {
   container.innerHTML = html;
 }
 
+function mergeIntoCart(item, addPieces) {
+  const existing = cart.find(c => c.id === item.id);
+  if (existing) {
+    existing.pieces += addPieces;
+  } else {
+    cart.push({ id: item.id, name: item.name, pieces: addPieces });
+  }
+  const entry = existing || cart[cart.length - 1];
+  Object.assign(entry, {
+    minPieces: item.minPieces,
+    maxStack: item.maxStack,
+    pricePerPiece: item.pricePerPiece,
+    hasPrice: item.hasPrice
+  });
+}
+
+function syncCart() {
+  saveCart();
+  updateCartBadge();
+  renderCatalog();
+  renderCart();
+}
+
 function addToCart(itemId, evt) {
   if (evt) evt.stopPropagation();
-  const item = allItems.find(x => x.id === itemId);
+  const item = findItem(itemId);
   if (!item) return;
 
   const st = initCardState(item);
   const addPieces = Math.round(st.qty * unitToPieces(st.unit));
-
-  const existing = cart.find(c => c.id === itemId);
-  if (existing) {
-    existing.pieces += addPieces;
-    existing.minPieces = item.minPieces;
-    existing.maxStack = item.maxStack;
-    existing.pricePerPiece = item.pricePerPiece;
-    existing.hasPrice = item.hasPrice;
-  } else {
-    cart.push({
-      id: item.id,
-      name: item.name,
-      pieces: addPieces,
-      minPieces: item.minPieces,
-      maxStack: item.maxStack,
-      pricePerPiece: item.pricePerPiece,
-      hasPrice: item.hasPrice
-    });
-  }
-  saveCart();
-  updateCartBadge();
-  renderCatalog();
-  renderCart();
+  mergeIntoCart(item, addPieces);
+  syncCart();
   showToast(`Добавлено: ${item.name} (${formatQty(addPieces, item.maxStack)})`);
 }
 
 function addGroupToCart(groupName) {
-  const items = allItems.filter(x => x.group === groupName);
-  items.forEach(item => {
-    const addPieces = item.minPieces;
-    const existing = cart.find(c => c.id === item.id);
-    if (existing) {
-      existing.pieces += addPieces;
-      existing.minPieces = item.minPieces;
-      existing.maxStack = item.maxStack;
-      existing.pricePerPiece = item.pricePerPiece;
-      existing.hasPrice = item.hasPrice;
-    } else {
-      cart.push({
-        id: item.id,
-        name: item.name,
-        pieces: addPieces,
-        minPieces: item.minPieces,
-        maxStack: item.maxStack,
-        pricePerPiece: item.pricePerPiece,
-        hasPrice: item.hasPrice
-      });
-    }
-  });
-  saveCart();
-  updateCartBadge();
-  renderCatalog();
-  renderCart();
+  allItems.filter(x => x.group === groupName)
+    .forEach(item => mergeIntoCart(item, item.minPieces));
+  syncCart();
   showToast(`Группа «${groupName}» добавлена в корзину`);
 }
 
@@ -1228,29 +1193,18 @@ function changeCartPieces(itemId, deltaPieces) {
   const idx = cart.findIndex(c => c.id === itemId);
   if (idx === -1) return;
   cart[idx].pieces += deltaPieces;
-  if (cart[idx].pieces <= 0) {
-    cart.splice(idx, 1);
-  }
-  saveCart();
-  updateCartBadge();
-  renderCatalog();
-  renderCart();
+  if (cart[idx].pieces <= 0) cart.splice(idx, 1);
+  syncCart();
 }
 
 function removeFromCart(itemId) {
   cart = cart.filter(c => c.id !== itemId);
-  saveCart();
-  updateCartBadge();
-  renderCatalog();
-  renderCart();
+  syncCart();
 }
 
 function clearCart() {
   cart = [];
-  saveCart();
-  updateCartBadge();
-  renderCatalog();
-  renderCart();
+  syncCart();
   showToast("Корзина очищена");
 }
 
@@ -1265,8 +1219,12 @@ function updateCartBadge() {
 
 function getCartMaxStack(cartItem) {
   if (cartItem.maxStack) return cartItem.maxStack;
-  const item = allItems.find(x => x.id === cartItem.id);
-  return item ? item.maxStack : 64;
+  const item = findItem(cartItem.id);
+  return item ? item.maxStack : STACK_SIZE;
+}
+
+function getCartCost(cartItem) {
+  return cartItem.hasPrice ? cartItem.pricePerPiece * cartItem.pieces : 0;
 }
 
 function renderCart() {
@@ -1285,11 +1243,11 @@ function renderCart() {
 
   listEl.innerHTML = cart.map(c => {
     const maxStack = getCartMaxStack(c);
-    const step = maxStack <= 1 ? 1 : (c.minPieces || 64);
-    const cost = c.hasPrice ? (c.pricePerPiece * c.pieces) : 0;
+    const step = maxStack <= 1 ? 1 : (c.minPieces || STACK_SIZE);
+    const cost = getCartCost(c);
     if (!c.hasPrice) hasUnpriced = true;
     subtotal += cost;
-    const costLabel = c.hasPrice ? `${Math.round(cost * 100) / 100} ар` : "цена не указана";
+    const costLabel = c.hasPrice ? `${roundPrice(cost)} ар` : "цена не указана";
 
     return `
       <div class="cart-item">
@@ -1306,12 +1264,12 @@ function renderCart() {
     `;
   }).join("");
 
-  const finalTotal = Math.round(subtotal * 100) / 100;
+  const total = roundPrice(subtotal);
 
   sumEl.innerHTML = `
     <div class="sum-line"><span>Позиций в заказе:</span><span>${cart.length}</span></div>
-    <div class="sum-line"><span>Сумма:</span><span>${Math.round(subtotal * 100) / 100} ар</span></div>
-    <div class="sum-line sum-total"><span>Итого:</span><span>${finalTotal} ар${hasUnpriced ? " + позиции без цены" : ""}</span></div>
+    <div class="sum-line"><span>Сумма:</span><span>${total} ар</span></div>
+    <div class="sum-line sum-total"><span>Итого:</span><span>${total} ар${hasUnpriced ? " + позиции без цены" : ""}</span></div>
   `;
 }
 
@@ -1328,14 +1286,13 @@ function copyOrder() {
   if (nick) lines.push(`Покупатель: ${nick}`);
 
   cart.forEach((c, idx) => {
-    const cost = c.hasPrice ? (c.pricePerPiece * c.pieces) : 0;
+    const cost = getCartCost(c);
     subtotal += cost;
-    const costLabel = c.hasPrice ? `${Math.round(cost * 100) / 100} ар` : "без цены";
+    const costLabel = c.hasPrice ? `${roundPrice(cost)} ар` : "без цены";
     lines.push(`${idx + 1}. ${c.name} — ${formatQty(c.pieces, getCartMaxStack(c))} (${costLabel})`);
   });
 
-  const finalTotal = Math.round(subtotal * 100) / 100;
-  lines.push(`Итого: ${finalTotal} ар`);
+  lines.push(`Итого: ${roundPrice(subtotal)} ар`);
 
   navigator.clipboard.writeText(lines.join("\n")).then(() => {
     showToast("Текст заказа скопирован в буфер!");
@@ -1391,22 +1348,21 @@ async function sendSuggestion() {
   const nickEl = document.getElementById("sug-nick");
   const itemEl = document.getElementById("sug-item");
   const statusEl = document.getElementById("sug-status");
+  const setStatus = (text, color) => {
+    if (!statusEl) return;
+    statusEl.style.color = color;
+    statusEl.textContent = text;
+  };
 
   const nick = nickEl ? nickEl.value.trim() : "";
   const item = itemEl ? itemEl.value.trim() : "";
 
   if (!item) {
-    if (statusEl) {
-      statusEl.style.color = "var(--err)";
-      statusEl.textContent = "Напишите ваше предложение!";
-    }
+    setStatus("Напишите ваше предложение!", "var(--err)");
     return;
   }
 
-  if (statusEl) {
-    statusEl.style.color = "var(--mut)";
-    statusEl.textContent = "Отправка...";
-  }
+  setStatus("Отправка...", "var(--mut)");
 
   try {
     await fetch(SUGGESTIONS_SCRIPT_URL, {
@@ -1415,20 +1371,14 @@ async function sendSuggestion() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         nick: nick || "Аноним",
-        item: item,
+        item,
         date: new Date().toLocaleString("ru-RU")
       })
     });
-    if (statusEl) {
-      statusEl.style.color = "var(--ok)";
-      statusEl.textContent = "Предложение успешно отправлено!";
-    }
+    setStatus("Предложение успешно отправлено!", "var(--ok)");
     if (itemEl) itemEl.value = "";
   } catch (err) {
-    if (statusEl) {
-      statusEl.style.color = "var(--err)";
-      statusEl.textContent = "Ошибка отправки: " + err.message;
-    }
+    setStatus("Ошибка отправки: " + err.message, "var(--err)");
   }
 }
 
