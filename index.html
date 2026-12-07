@@ -288,6 +288,8 @@ header {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
   background: var(--bg2); padding: 4px; border-radius: 10px; border: 1px solid var(--brd);
 }
+.unit-switch.single { grid-template-columns: 1fr; }
+.unit-switch.single .unit-btn { width: 100%; }
 .unit-btn {
   background: transparent; border: none; color: var(--mut); font-size: 0.8rem;
   font-weight: 600; padding: 5px 4px; border-radius: 7px; cursor: pointer;
@@ -835,15 +837,36 @@ function unitLabel(unit) {
   return "шт.";
 }
 
-// Предметы, которые не стакаются в инвентаре (стек/дабл для них недоступны)
-const NON_STACKABLE = ["тотем", "бессмерт"];
-function isNonStackable(name) {
+// Предметы с максимальным размером стака = 1: для них доступна только покупка поштучно.
+// Классы, группы и названия покрывают броню, оружие, инструменты, тотемы, элитры,
+// зачарованные книги, пластинки, зелья, рога козла, вёдра с аксолотлями и т.п.
+const NON_STACKABLE_CLASSES = ["оруж", "инструм", "брон", "лук", "арбалет", "книг"];
+const NON_STACKABLE_GROUPS = ["рога", "аксолот"];
+const NON_STACKABLE_NAMES = [
+  "тотем", "бессмерт", "элитр", "пластинк", "щит", "трезуб", "булав",
+  "седл", "удочк", "огнив", "ножниц"
+];
+
+function isNonStackable(itemOrName, groupName, itemClass) {
+  const isItem = itemOrName && typeof itemOrName === "object";
+  const name = isItem ? itemOrName.name : itemOrName;
+  const group = isItem ? itemOrName.group : groupName;
+  const cls = isItem ? itemOrName.itemClass : itemClass;
   const n = normYo(name);
-  return NON_STACKABLE.some(k => n.includes(k));
+  const g = normYo(group);
+  const c = normYo(cls);
+
+  if (NON_STACKABLE_CLASSES.some(k => c.includes(k))) return true;
+  if (NON_STACKABLE_GROUPS.some(k => g.includes(k))) return true;
+  if (NON_STACKABLE_NAMES.some(k => n.includes(k))) return true;
+  // Зловещая бутылочка (зелье) не стакается, в отличие от «зловещего ключа».
+  if (n.includes("зловещ") && n.includes("бутыл")) return true;
+  return false;
 }
 
-function formatQty(pieces) {
+function formatQty(pieces, maxStack = 64) {
   if (pieces <= 0) return "0 шт.";
+  if (maxStack <= 1) return `${pieces} шт.`;
   const doubles = Math.floor(pieces / 3456);
   const remAfterD = pieces % 3456;
   const stacks = Math.floor(remAfterD / 64);
@@ -881,8 +904,8 @@ function initCardState(item) {
     };
   }
   const st = cardState[item.id];
-  // Нестакающиеся предметы (тотем бессмертия и т.п.) — только «шт.»
-  if (isNonStackable(item.name)) {
+  // Нестакающиеся предметы (броня, оружие, инструменты, тотем, элитры и т.п.) — только «шт.»
+  if (isNonStackable(item)) {
     if (st.unit !== "pcs") st.unit = "pcs";
     if (st.qty < 1 || !Number.isFinite(st.qty)) st.qty = 1;
   }
@@ -890,6 +913,7 @@ function initCardState(item) {
 }
 
 function getStepForUnit(item, unit) {
+  if (isNonStackable(item)) return 1;
   const minPieces = item.minPieces;
   const uPieces = unitToPieces(unit);
   if (minPieces <= uPieces) return 1;
@@ -928,18 +952,24 @@ async function loadCatalog() {
       }
 
       const qtyRaw = (r[1] || "").replace(",", ".").trim();
-      const stepQty = (qtyRaw !== "" && !isNaN(parseFloat(qtyRaw)) && parseFloat(qtyRaw) > 0)
+      const rawStepQty = (qtyRaw !== "" && !isNaN(parseFloat(qtyRaw)) && parseFloat(qtyRaw) > 0)
         ? parseFloat(qtyRaw)
         : 1;
-      const stepUnit = normalizeUnit(r[2] || "стак");
-      const minPieces = Math.round(stepQty * unitToPieces(stepUnit));
+      const rawStepUnit = normalizeUnit(r[2] || "стак");
 
       const priceRaw = (r[3] || "").replace(",", ".").trim();
       const hasPrice = priceRaw !== "" && !isNaN(parseFloat(priceRaw));
       const priceVal = hasPrice ? parseFloat(priceRaw) : 0;
-      const priceUnit = normalizeUnit(r[4] || "стак");
+      const rawPriceUnit = normalizeUnit(r[4] || "стак");
       const itemClass = (r[5] || "").trim() || "Без класса";
 
+      // Для нестакающихся предметов всегда 1 шт. в партии и цена за 1 шт.:
+      // никаких «стак»/«дабл» и умножений на 64/3456.
+      const nonStackable = isNonStackable(rawName, currentGroup, itemClass);
+      const stepQty = nonStackable ? 1 : rawStepQty;
+      const stepUnit = nonStackable ? "pcs" : rawStepUnit;
+      const minPieces = Math.round(stepQty * unitToPieces(stepUnit));
+      const priceUnit = nonStackable ? "pcs" : rawPriceUnit;
       const pricePerPiece = hasPrice ? (priceVal / unitToPieces(priceUnit)) : 0;
 
       const item = {
@@ -949,6 +979,7 @@ async function loadCatalog() {
         stepQty: stepQty,
         stepUnit: stepUnit,
         minPieces: minPieces,
+        maxStack: nonStackable ? 1 : 64,
         priceVal: priceVal,
         priceUnit: priceUnit,
         hasPrice: hasPrice,
@@ -995,8 +1026,9 @@ function setCardUnit(itemId, unit, evt) {
   const item = allItems.find(x => x.id === itemId);
   if (!item) return;
   const st = initCardState(item);
-  st.unit = unit;
-  st.qty = getStepForUnit(item, unit);
+  const safeUnit = isNonStackable(item) ? "pcs" : unit;
+  st.unit = safeUnit;
+  st.qty = getStepForUnit(item, safeUnit);
   renderCatalog();
 }
 
@@ -1013,9 +1045,10 @@ function changeCardQty(itemId, dir, evt) {
 
 function calcDisplayPrice(item, unit) {
   if (!item.hasPrice) return "Цена не указана";
-  const raw = item.pricePerPiece * unitToPieces(unit);
+  const safeUnit = isNonStackable(item) ? "pcs" : unit;
+  const raw = item.pricePerPiece * unitToPieces(safeUnit);
   const rounded = Math.round(raw * 100) / 100;
-  return `${rounded} ар / ${unitLabel(unit)}`;
+  return `${rounded} ар / ${unitLabel(safeUnit)}`;
 }
 
 function renderCatalog() {
@@ -1076,6 +1109,7 @@ function renderCatalog() {
       html += '<div class="group-body"><div class="grid">';
       items.forEach(item => {
         const st = initCardState(item);
+        const nonStackable = isNonStackable(item);
         const priceText = calcDisplayPrice(item, st.unit);
         const inCart = cart.find(c => c.id === item.id);
         const lotBadge = (item.stepQty > 1 || item.stepUnit !== "stack")
@@ -1095,13 +1129,13 @@ function renderCatalog() {
                 ${itemSvg ? `<div class="p-icon">${itemSvg}</div>` : ""}
               </div>
               <div class="p-price ${item.hasPrice ? "" : "no-price"}">
-                ${priceText}${inCart ? ` · В корзине: ${formatQty(inCart.pieces)}` : ""}
+                ${priceText}${inCart ? ` · В корзине: ${formatQty(inCart.pieces, item.maxStack)}` : ""}
               </div>
             </div>
 
-            <div class="unit-switch">
+            <div class="unit-switch${nonStackable ? " single" : ""}">
               <button type="button" class="unit-btn ${st.unit === "pcs" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'pcs', event)">шт.</button>
-              ${isNonStackable(item.name) ? "" : `
+              ${nonStackable ? "" : `
               <button type="button" class="unit-btn ${st.unit === "stack" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'stack', event)">стак</button>
               <button type="button" class="unit-btn ${st.unit === "double" ? "active" : ""}" onclick="setCardUnit('${item.id}', 'double', event)">дабл</button>`}
             </div>
@@ -1138,12 +1172,17 @@ function addToCart(itemId, evt) {
   const existing = cart.find(c => c.id === itemId);
   if (existing) {
     existing.pieces += addPieces;
+    existing.minPieces = item.minPieces;
+    existing.maxStack = item.maxStack;
+    existing.pricePerPiece = item.pricePerPiece;
+    existing.hasPrice = item.hasPrice;
   } else {
     cart.push({
       id: item.id,
       name: item.name,
       pieces: addPieces,
       minPieces: item.minPieces,
+      maxStack: item.maxStack,
       pricePerPiece: item.pricePerPiece,
       hasPrice: item.hasPrice
     });
@@ -1152,7 +1191,7 @@ function addToCart(itemId, evt) {
   updateCartBadge();
   renderCatalog();
   renderCart();
-  showToast(`Добавлено: ${item.name} (${formatQty(addPieces)})`);
+  showToast(`Добавлено: ${item.name} (${formatQty(addPieces, item.maxStack)})`);
 }
 
 function addGroupToCart(groupName) {
@@ -1162,12 +1201,17 @@ function addGroupToCart(groupName) {
     const existing = cart.find(c => c.id === item.id);
     if (existing) {
       existing.pieces += addPieces;
+      existing.minPieces = item.minPieces;
+      existing.maxStack = item.maxStack;
+      existing.pricePerPiece = item.pricePerPiece;
+      existing.hasPrice = item.hasPrice;
     } else {
       cart.push({
         id: item.id,
         name: item.name,
         pieces: addPieces,
         minPieces: item.minPieces,
+        maxStack: item.maxStack,
         pricePerPiece: item.pricePerPiece,
         hasPrice: item.hasPrice
       });
@@ -1219,6 +1263,12 @@ function updateCartBadge() {
   if (badge) badge.textContent = cart.length;
 }
 
+function getCartMaxStack(cartItem) {
+  if (cartItem.maxStack) return cartItem.maxStack;
+  const item = allItems.find(x => x.id === cartItem.id);
+  return item ? item.maxStack : 64;
+}
+
 function renderCart() {
   const listEl = document.getElementById("cart-items");
   const sumEl = document.getElementById("cart-summary");
@@ -1234,7 +1284,8 @@ function renderCart() {
   let hasUnpriced = false;
 
   listEl.innerHTML = cart.map(c => {
-    const step = c.minPieces || 64;
+    const maxStack = getCartMaxStack(c);
+    const step = maxStack <= 1 ? 1 : (c.minPieces || 64);
     const cost = c.hasPrice ? (c.pricePerPiece * c.pieces) : 0;
     if (!c.hasPrice) hasUnpriced = true;
     subtotal += cost;
@@ -1244,11 +1295,11 @@ function renderCart() {
       <div class="cart-item">
         <div class="cart-item-info">
           <div class="cart-item-title">${escapeHtml(c.name)}</div>
-          <div class="cart-item-sub">${formatQty(c.pieces)} (${c.pieces} шт.) — <b>${costLabel}</b></div>
+          <div class="cart-item-sub">${formatQty(c.pieces, maxStack)} (${c.pieces} шт.) — <b>${costLabel}</b></div>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="tab-btn" onclick="changeCartPieces('${c.id}', -${step})">−${formatQty(step)}</button>
-          <button type="button" class="tab-btn" onclick="changeCartPieces('${c.id}', ${step})">+${formatQty(step)}</button>
+          <button type="button" class="tab-btn" onclick="changeCartPieces('${c.id}', -${step})">−${formatQty(step, maxStack)}</button>
+          <button type="button" class="tab-btn" onclick="changeCartPieces('${c.id}', ${step})">+${formatQty(step, maxStack)}</button>
           <button type="button" class="danger-btn" onclick="removeFromCart('${c.id}')">Удалить</button>
         </div>
       </div>
@@ -1280,7 +1331,7 @@ function copyOrder() {
     const cost = c.hasPrice ? (c.pricePerPiece * c.pieces) : 0;
     subtotal += cost;
     const costLabel = c.hasPrice ? `${Math.round(cost * 100) / 100} ар` : "без цены";
-    lines.push(`${idx + 1}. ${c.name} — ${formatQty(c.pieces)} (${costLabel})`);
+    lines.push(`${idx + 1}. ${c.name} — ${formatQty(c.pieces, getCartMaxStack(c))} (${costLabel})`);
   });
 
   const finalTotal = Math.round(subtotal * 100) / 100;
